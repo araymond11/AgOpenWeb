@@ -295,7 +295,8 @@ public record StatusDto(
     SystemDataDto? SystemData = null,
     // No position sentences for a couple of seconds: the host has switched autosteer and
     // the sections off, and the client shows the warning over the map until data is back.
-    bool GpsLost = false);
+    bool GpsLost = false,
+    AgOpenWeb.Models.GPS.LocalGnssTcpStatus? LocalGnssTcp = null);
 
 /// <summary>GPS values for the System Data card that ride no other frame: attitude, the
 /// heading sources before fusion, the sentence rate and counters, and the latest raw

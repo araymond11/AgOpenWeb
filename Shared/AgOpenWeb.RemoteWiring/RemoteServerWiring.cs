@@ -60,6 +60,22 @@ public static partial class RemoteServerWiring
                             // command below.
                             switch (cmd)
                             {
+                                case "gps.tcp.configure":
+                                {
+                                    // Source changes alter guidance input: require control (below),
+                                    // disengaged steering and a stationary vehicle.
+                                    if (vm.IsAutoSteerEngaged || !double.IsFinite(vm.SpeedKmh) || Math.Abs(vm.SpeedKmh) > 0.5) return;
+                                    var values = arg.Split(',');
+                                    if (values.Length != 2 || values[0] is not ("0" or "1")
+                                        || !int.TryParse(values[1], System.Globalization.NumberStyles.None, inv, out var port)
+                                        || !AgOpenWeb.Models.Configuration.LocalGnssTcpSettings.IsAllowedPort(port)) return;
+                                    var next = new AgOpenWeb.Models.Configuration.LocalGnssTcpSettings(values[0] == "1", port);
+                                    if (vm.ConnectionConfig.LocalGnssTcp == next) return;
+                                    vm.IsSimulatorEnabled = false;
+                                    vm.ConnectionConfig.LocalGnssTcp = next;
+                                    configService.SaveAppSettings();
+                                    return;
+                                }
                                 case "sim.toggleEnable":
                                     vm.IsSimulatorEnabled = !vm.IsSimulatorEnabled; return;
                                 case "sim.toggle10x":
@@ -678,6 +694,7 @@ public static partial class RemoteServerWiring
                         || (id.StartsWith("headland.") && !UngatedHeadlandIds.Contains(id))
                         || id.StartsWith("smartwas.") || id.StartsWith("wizard.action")
                         || id == "net.subnet" // restarts every module → gate it
+                        || id == "gps.tcp.configure" // changes the position source
                         || id == "prompt.answer" // a confirm can delete data or restart modules
                         || id == "recpath.play" // drives the vehicle along the path → actuation
                         || id == "heading.resetDirection"; // changes the heading the steering uses
@@ -839,13 +856,21 @@ public static partial class RemoteServerWiring
                     // "Dual GPS on but no dual heading" while real GPS is live ($PANDA with
                     // Dual on: the heading stage falls back to the single-antenna heading).
                     var gpsSvc = services.GetRequiredService<AgOpenWeb.Services.Interfaces.IGpsService>();
+                    var localGnss = services.GetService<AgOpenWeb.Services.Gps.LocalGnssTcpService>();
+                    if (localGnss != null) server.LocalGnssTcpProvider = localGnss.Snapshot;
                     server.GpsSourceProvider = () =>
                     {
-                        var sentence = gpsSvc.CurrentData?.SentenceType switch
+                        var current = gpsSvc.CurrentData;
+                        var sentence = current.SentenceType switch
                         {
                             AgOpenWeb.Models.GpsSentenceType.Panda => "PANDA",
                             AgOpenWeb.Models.GpsSentenceType.Paogi => "PAOGI",
                             AgOpenWeb.Models.GpsSentenceType.Ksxt => "KSXT",
+                            AgOpenWeb.Models.GpsSentenceType.TcpNmea => "TCP NMEA",
+                            AgOpenWeb.Models.GpsSentenceType.DeviceLocation => "ANDROID MOCK"
+                                + (current.HorizontalAccuracyMeters is { } accuracy
+                                    ? " ±" + accuracy.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + " m"
+                                    : ""),
                             AgOpenWeb.Models.GpsSentenceType.Simulator => "SIM",
                             _ => "",
                         };

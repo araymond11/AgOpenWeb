@@ -1908,6 +1908,21 @@
     <div class="cfg-label" style="margin-top:14px">Host IPs</div>
     <div class="nio-hostips" id="nio-hostips">—</div>
     <hr class="nio-rule">
+    <div class="cfg-label">Local receiver TCP</div>
+    <div class="sa-hint">Read the receiver stream from GNSS Master on this device. GGA and RMC are required.</div>
+    <label class="nio-bcrow">
+      <input type="checkbox" id="nio-tcp-enabled">
+      <span class="nio-mod">Use local TCP GPS</span>
+    </label>
+    <div class="nio-subnet">
+      <span translate="no">127.0.0.1 :</span>
+      <input class="cfg-num" id="nio-tcp-port" type="number" min="1024" max="65535" value="10110" aria-label="Local receiver TCP port">
+    </div>
+    <button id="nio-tcp-apply" class="cfg-act cfg-actwide rn-gated">Apply GPS source</button>
+    <div class="sa-hint">Stop the vehicle and disengage autosteer before changing the GPS source. TCP has no automatic fallback.</div>
+    <div class="nio-ntstatus" id="nio-tcp-status"></div>
+    <div class="sa-hint" id="nio-tcp-stats" translate="no"></div>
+    <hr class="nio-rule">
     <div class="nio-ntriprow">
       <span class="nio-dot" id="nio-ntrip-dot"></span>
       <span class="nio-mod" style="font-weight:700">NTRIP</span>

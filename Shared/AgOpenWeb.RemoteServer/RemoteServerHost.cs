@@ -141,6 +141,13 @@ public sealed class RemoteServerHost
     }
     private Func<(string Sentence, bool DualHeadingMissing)>? _gpsSourceProvider;
 
+    public Func<AgOpenWeb.Models.GPS.LocalGnssTcpStatus>? LocalGnssTcpProvider
+    {
+        get => _broadcaster?.Projector.LocalGnssTcpProvider;
+        set { _localGnssTcpProvider = value; if (_broadcaster is not null) _broadcaster.Projector.LocalGnssTcpProvider = value; }
+    }
+    private Func<AgOpenWeb.Models.GPS.LocalGnssTcpStatus>? _localGnssTcpProvider;
+
     /// <summary>GPS values for the System Data card (Network IO → GPS).</summary>
     public Func<SystemDataDto?>? SystemDataProvider
     {
@@ -231,6 +238,7 @@ public sealed class RemoteServerHost
         _broadcaster.Projector.HeadlandSegsProvider = _headlandSegsProvider;
         _broadcaster.Projector.HeadingChartProvider = _headingChartProvider;
         _broadcaster.Projector.GpsSourceProvider = _gpsSourceProvider;
+        _broadcaster.Projector.LocalGnssTcpProvider = _localGnssTcpProvider;
         _broadcaster.Projector.SystemDataProvider = _systemDataProvider;
         _broadcaster.Projector.TramLinesProvider = _tramLinesProvider;
 

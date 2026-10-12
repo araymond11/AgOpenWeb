@@ -40,6 +40,9 @@ public class GpsData
     /// </summary>
     public double Hdop { get; set; }
 
+    /// <summary>OS-reported horizontal accuracy in metres; not HDOP or proof of RTK.</summary>
+    public double? HorizontalAccuracyMeters { get; set; }
+
     /// <summary>
     /// Age of differential corrections in seconds
     /// </summary>

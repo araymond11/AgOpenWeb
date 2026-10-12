@@ -83,7 +83,7 @@ public class MainActivity : Activity
 
         // Start the foreground service that owns the in-process guidance host so it survives
         // this Activity backgrounding. The web app is the only UI.
-        RequestNotificationPermissionIfNeeded();
+        RequestRuntimePermissionsIfNeeded();
         BackendService.Start(this);
 
         // Enable immersive full-screen mode
@@ -315,26 +315,40 @@ public class MainActivity : Activity
         });
     }
 
-    // Android 13+ (API 33) gates notification display behind a runtime permission; without it
-    // the foreground-service notification is suppressed (the service still runs). Best-effort.
-    private void RequestNotificationPermissionIfNeeded()
+    private const int RuntimePermissionsRequest = 1001;
+    private bool _resumed;
+
+    private void RequestRuntimePermissionsIfNeeded()
     {
-        if (!OperatingSystem.IsAndroidVersionAtLeast(33)) return;
-        try
+        var permissions = new System.Collections.Generic.List<string>();
+        if (!Services.AndroidLocationSource.HasPermission(this))
         {
-            const string perm = global::Android.Manifest.Permission.PostNotifications;
-            if (CheckSelfPermission(perm) != global::Android.Content.PM.Permission.Granted)
-                RequestPermissions(new[] { perm }, 1001);
+            // Android 12+ requires requesting coarse and fine together to offer Precise.
+            permissions.Add(global::Android.Manifest.Permission.AccessCoarseLocation);
+            permissions.Add(global::Android.Manifest.Permission.AccessFineLocation);
         }
-        catch (System.Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"[MainActivity] notif permission request failed: {ex.Message}");
-        }
+        if (OperatingSystem.IsAndroidVersionAtLeast(33)
+            && CheckSelfPermission(global::Android.Manifest.Permission.PostNotifications) != Permission.Granted)
+            permissions.Add(global::Android.Manifest.Permission.PostNotifications);
+        if (permissions.Count > 0) RequestPermissions(permissions.ToArray(), RuntimePermissionsRequest);
+    }
+
+    public override void OnRequestPermissionsResult(int requestCode, string[] permissions, Permission[] grantResults)
+    {
+        base.OnRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != RuntimePermissionsRequest) return;
+        if (_resumed) BackendService.Start(this, Services.AndroidLocationSource.HasPermission(this));
+        if (!Services.AndroidLocationSource.HasPermission(this))
+            Toast.MakeText(this, "Enable precise Location in Android app permissions to receive GNSS Master positions.", ToastLength.Long)?.Show();
     }
 
     protected override void OnResume()
     {
         base.OnResume();
+        _resumed = true;
+        // Upgrade to a location foreground service only from a visible Activity, including
+        // returning from Settings after a grant. A sticky background restart cannot do this.
+        BackendService.Start(this, Services.AndroidLocationSource.HasPermission(this));
 
         // Re-enable immersive mode when returning to the app
         EnableImmersiveMode();
@@ -342,6 +356,7 @@ public class MainActivity : Activity
 
     protected override void OnPause()
     {
+        _resumed = false;
         base.OnPause();
 
         // Save app state when going to background

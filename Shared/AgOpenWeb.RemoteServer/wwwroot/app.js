@@ -497,11 +497,11 @@ function showHardwareMessage(text, seconds, warning) {
   clearTimeout(hwMsgTimer);
   if (seconds > 0) hwMsgTimer = setTimeout(() => el.classList.remove('show'), seconds * 1000);
 }
-// Dual GPS on, but the receiver sends $PANDA (single antenna + IMU) — no antenna heading,
+// Dual GPS on, but the source supplies no dual-antenna heading (PANDA, OS location, etc.),
 // so the host uses the single-antenna heading (#157). Toast once each time it starts;
 // take it down if a $PAOGI fix clears it while still showing.
 const DUAL_HEADING_MISSING_MSG =
-  tr("Dual GPS is on, but the receiver isn't sending a dual-antenna heading ($PANDA). Using single-antenna heading.");
+  tr("Dual GPS is on, but the source isn't supplying a dual-antenna heading. Using single-antenna heading.");
 let dualHeadingMissingShown = false;
 function syncDualHeadingWarning(s) {
   const missing = !!s.dualHeadingMissing;
@@ -2715,6 +2715,35 @@ function populateSmartWas() {
 // net.subnet (Tier-2 gated), and ntrip.* profile CRUD. The NTRIP editor keeps its
 // editing buffer client-side; Save sends every field at once. ----
 const nioPanel = document.getElementById('networkio');
+const nioTcpEnabled = document.getElementById('nio-tcp-enabled');
+const nioTcpPort = document.getElementById('nio-tcp-port');
+const nioTcpApply = document.getElementById('nio-tcp-apply');
+let nioTcpDirty = false;
+nioTcpEnabled.addEventListener('change', () => { nioTcpDirty = true; });
+nioTcpPort.addEventListener('input', () => { nioTcpDirty = true; });
+nioTcpApply.addEventListener('pointerdown', e => {
+  e.stopPropagation();
+  if (!iHoldControl) return;
+  const port = Number(nioTcpPort.value);
+  if (!Number.isInteger(port) || port < 1024 || port > 65535 || port === 5174) {
+    showToast(tr('Choose a TCP port from 1024 to 65535, other than 5174.'), 5000); return;
+  }
+  transport.send('gps.tcp.configure|' + (nioTcpEnabled.checked ? '1' : '0') + ',' + port);
+  nioTcpDirty = false;
+});
+function renderLocalGnssTcp(s) {
+  const t = s.localGnssTcp;
+  if (!t) return;
+  if (!nioTcpDirty) { nioTcpEnabled.checked = t.enabled; nioTcpPort.value = t.port; }
+  const states = [tr('Off'), tr('Connecting'), tr('Waiting for GGA and RMC'), tr('Receiving GPS'),
+    tr('Receiver has no valid fix'), tr('GPS stream is stale'), tr('Reconnecting'), tr('Invalid TCP port')];
+  document.getElementById('nio-tcp-status').textContent = states[t.state] || tr('Not Connected');
+  const num = (v, n) => Number.isFinite(v) ? v.toFixed(n) : '—';
+  document.getElementById('nio-tcp-stats').textContent = t.enabled
+    ? tr('{hz} Hz · {age} s since fix · receiver delay {delay} ms · {n} rejected', {
+      hz: num(t.rateHz, 1), age: num(t.lastFixAgeSeconds, 1), delay: num(t.receiverAgeMilliseconds, 0), n: t.rejected,
+    }) : '';
+}
 nioPanel.addEventListener('pointerdown', e => e.stopPropagation());
 for (const cb of nioPanel.querySelectorAll('.nio-chk'))
   cb.addEventListener('change', () => cfgSend(cb.dataset.key, cb.checked ? '1' : '0'));
@@ -2735,13 +2764,15 @@ function nioDotColor(configured, ok) { return !configured ? '#6b7280' : (ok ? '#
 let _lastModuleSubnet = '';
 function renderNetworkIo() {
   const s = statusBar; if (!s) return;
+  renderLocalGnssTcp(s);
   const setMod = (cfgId, dotId, ipId, configured, ok, ip) => {
     const cb = document.getElementById(cfgId);
     if (document.activeElement !== cb) cb.checked = !!configured;
     document.getElementById(dotId).style.background = nioDotColor(configured, ok);
     document.getElementById(ipId).textContent = ip || '—';
   };
-  setMod('nio-gps-cfg', 'nio-gps-dot', 'nio-gps-ip', s.gpsConf, s.gpsOk, s.gpsIp);
+  setMod('nio-gps-cfg', 'nio-gps-dot', 'nio-gps-ip', s.gpsConf, s.gpsOk,
+    s.localGnssTcp?.enabled ? '127.0.0.1:' + s.localGnssTcp.port : s.gpsIp);
   setMod('nio-as-cfg', 'nio-as-dot', 'nio-as-ip', s.autoSteerConf, s.autoSteerOk, s.autoSteerIp);
   setMod('nio-ma-cfg', 'nio-ma-dot', 'nio-ma-ip', s.machineConf, s.machineOk, s.machineIp);
   setMod('nio-imu-cfg', 'nio-imu-dot', 'nio-imu-ip', s.imuConf, s.imuOk, s.imuIp);

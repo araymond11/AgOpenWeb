@@ -38,10 +38,36 @@ public class GpsService : IGpsService
     private const int GPS_TIMEOUT_MS = 300; // 10Hz data = 100ms cycle, allow 300ms
     private const int IMU_TIMEOUT_MS = 300; // 10Hz data = 100ms cycle, allow 300ms
 
-    // Real-GPS-live gate: stamped ONLY on a successful parse of inbound NMEA
-    // (AutoSteerService.ProcessGpsBuffer). The internal simulator feeds via
-    // UpdateGpsData and never parses, so this signal is real-source-only — used
-    // to keep the sim and a live GPS source mutually exclusive.
+    // Serialize source selection and publication across network, OS and simulator threads.
+    // Only the NMEA parser stamps _lastRealGpsParseTime; external OS fixes have their
+    // own clock so they cannot accidentally suppress themselves.
+    private readonly object _sourceGate = new();
+    private DateTime _lastDeviceLocationTime = DateTime.MinValue;
+    private DateTime _lastTcpTime = DateTime.MinValue;
+    private bool _tcpInputSelected;
+
+    public bool IsTcpInputSelected { get { lock (_sourceGate) return _tcpInputSelected; } }
+
+    public void SelectTcpInput(bool selected)
+    {
+        lock (_sourceGate)
+        {
+            _tcpInputSelected = selected;
+            _lastGpsDataReceived = _lastRealGpsParseTime = _lastDeviceLocationTime = _lastTcpTime = DateTime.MinValue;
+            IsConnected = false;
+        }
+    }
+
+    public void InvalidateTcpInput()
+    {
+        lock (_sourceGate)
+        {
+            if (!_tcpInputSelected) return;
+            _lastGpsDataReceived = _lastTcpTime = DateTime.MinValue;
+            IsConnected = false;
+        }
+    }
+
     private DateTime _lastRealGpsParseTime = DateTime.MinValue;
     private const int GPS_LIVE_TIMEOUT_MS = 2000; // wider than GPS_TIMEOUT_MS so the gate doesn't flap on a dropped packet
 
@@ -59,14 +85,28 @@ public class GpsService : IGpsService
     /// Mark that a real GPS fix was just parsed from inbound NMEA (real source
     /// only — the simulator never reaches this path). Drives <see cref="IsGpsLive"/>.
     /// </summary>
-    public void MarkRealGpsParsed() => _lastRealGpsParseTime = Clock.Current.Now;
+    public void MarkRealGpsParsed()
+    {
+        lock (_sourceGate)
+            if (!_tcpInputSelected) _lastRealGpsParseTime = Clock.Current.Now;
+    }
 
     /// <summary>
-    /// True when real (parsed-from-NMEA) GPS data has arrived recently. Used to
+    /// True when NMEA or an external OS location has arrived recently. Used to
     /// gate the internal simulator so the two can't drive the pipeline at once.
     /// </summary>
-    public bool IsGpsLive =>
-        (Clock.Current.Now - _lastRealGpsParseTime).TotalMilliseconds < GPS_LIVE_TIMEOUT_MS;
+    public bool IsGpsLive
+    {
+        get
+        {
+            lock (_sourceGate)
+                return _tcpInputSelected ? IsRecent(_lastTcpTime)
+                    : IsRecent(_lastRealGpsParseTime) || IsRecent(_lastDeviceLocationTime);
+        }
+    }
+
+    private static bool IsRecent(DateTime time) =>
+        (Clock.Current.Now - time).TotalMilliseconds < GPS_LIVE_TIMEOUT_MS;
 
     public void ProcessNmeaSentence(string sentence)
     {
@@ -75,7 +115,8 @@ public class GpsService : IGpsService
 
         // Called by the parser after a sentence is parsed.
         // Just trigger event notification
-        GpsDataUpdated?.Invoke(this, CurrentData);
+        lock (_sourceGate)
+            if (!_tcpInputSelected) GpsDataUpdated?.Invoke(this, CurrentData);
     }
 
     /// <summary>
@@ -90,10 +131,29 @@ public class GpsService : IGpsService
     /// </summary>
     public void UpdateGpsData(GpsData newData)
     {
-        CurrentData = newData;
-        _lastGpsDataReceived = Clock.Current.Now;
-        IsConnected = newData.IsValid;
-        GpsDataUpdated?.Invoke(this, CurrentData);
+        lock (_sourceGate)
+        {
+            // Selection, not packet timing, owns the source. An unauthenticated UDP fix
+            // or Android mock cannot replace the selected TCP receiver, even on outage.
+            if (_tcpInputSelected != (newData.SentenceType == GpsSentenceType.TcpNmea)) return;
+            if (_tcpInputSelected) _lastTcpTime = Clock.Current.Now;
+            if (newData.SentenceType == GpsSentenceType.DeviceLocation)
+            {
+                // Network NMEA has richer receiver metadata and takes precedence.
+                if (IsRecent(_lastRealGpsParseTime)) return;
+                _lastDeviceLocationTime = Clock.Current.Now;
+            }
+            else if (newData.SentenceType == GpsSentenceType.Simulator && IsGpsLive)
+            {
+                // Includes the simulator's final stationary frame when a real fix stops it.
+                return;
+            }
+
+            CurrentData = newData;
+            _lastGpsDataReceived = Clock.Current.Now;
+            IsConnected = newData.IsValid;
+            GpsDataUpdated?.Invoke(this, newData);
+        }
     }
 
     /// <summary>
@@ -109,20 +169,24 @@ public class GpsService : IGpsService
     /// </summary>
     public void MarkGpsReceived()
     {
-        _lastGpsDataReceived = Clock.Current.Now;
-        IsConnected = true;
+        lock (_sourceGate)
+        {
+            if (_tcpInputSelected) return;
+            _lastGpsDataReceived = Clock.Current.Now;
+            IsConnected = true;
+        }
     }
 
     public bool IsGpsDataOk()
     {
-        bool ok = (Clock.Current.Now - _lastGpsDataReceived).TotalMilliseconds < GPS_TIMEOUT_MS;
-
-        if (!ok && IsConnected)
+        lock (_sourceGate)
         {
-            IsConnected = false;
+            // Android providers commonly publish at 1 Hz even when we request 10 Hz.
+            int timeout = CurrentData.SentenceType == GpsSentenceType.DeviceLocation ? 1500 : GPS_TIMEOUT_MS;
+            bool ok = (Clock.Current.Now - _lastGpsDataReceived).TotalMilliseconds < timeout;
+            if (!ok) IsConnected = false;
+            return ok;
         }
-
-        return ok;
     }
 
     /// <summary>

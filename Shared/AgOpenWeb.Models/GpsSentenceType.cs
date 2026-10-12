@@ -19,4 +19,8 @@ public enum GpsSentenceType : byte
     /// <summary><c>$KSXT</c>: a Bynav/Unicore receiver's own fix; the heading field is the
     /// dual-antenna heading.</summary>
     Ksxt = 4,
+    /// <summary>External receiver published through the operating system's mock location API.</summary>
+    DeviceLocation = 5,
+    /// <summary>GGA + RMC from the explicitly selected local TCP receiver stream.</summary>
+    TcpNmea = 6,
 }

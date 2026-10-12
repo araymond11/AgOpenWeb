@@ -73,10 +73,16 @@ public interface IGpsService
     void MarkRealGpsParsed();
 
     /// <summary>
-    /// True when real (parsed-from-NMEA) GPS data has arrived recently. Used to
+    /// True when NMEA or an external OS location has arrived recently. Used to
     /// keep the internal simulator and a live GPS source mutually exclusive.
     /// </summary>
     bool IsGpsLive { get; }
+
+    /// <summary>Exclusive TCP selection remains in force through disconnection; no fallback.</summary>
+    bool IsTcpInputSelected { get; }
+    void SelectTcpInput(bool selected);
+    /// <summary>Invalidate reception without injecting a cached position into the pipeline.</summary>
+    void InvalidateTcpInput();
 
     /// <summary>
     /// Update IMU data timestamp (called when IMU data received)

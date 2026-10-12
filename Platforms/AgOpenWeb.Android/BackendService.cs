@@ -9,6 +9,9 @@ using Android.App;
 using Android.Content;
 using Android.Net.Wifi;
 using Android.OS;
+using AgOpenWeb.Android.Services;
+using AgOpenWeb.Services.Interfaces;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace AgOpenWeb.Android;
 
@@ -20,12 +23,13 @@ namespace AgOpenWeb.Android;
 ///
 /// Type = specialUse: this is a long-running guidance host, not a fit for dataSync (Android 15 caps
 /// it at a few hours/day) or a companion-device association. specialUse has no daily limit and needs
-/// no prerequisite, which suits a sideloaded in-cab app.
+/// no prerequisite, which suits a sideloaded in-cab app. Location is added at runtime only
+/// after a visible Activity has obtained precise-location permission.
 /// </summary>
 [Service(
     Name = "com.agopenweb.android.BackendService",
     Exported = false,
-    ForegroundServiceType = global::Android.Content.PM.ForegroundService.TypeSpecialUse)]
+    ForegroundServiceType = global::Android.Content.PM.ForegroundService.TypeSpecialUse | global::Android.Content.PM.ForegroundService.TypeLocation)]
 internal sealed class BackendService : Service
 {
     // _v2: channel settings are immutable once created, so bumping the id is the only way to
@@ -45,9 +49,16 @@ internal sealed class BackendService : Service
     public static TaskCompletionSource<int> HostReady { get; private set; } =
         new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-    public static void Start(Context context)
+    private const string EnableLocationExtra = "enableLocation";
+    private readonly Handler _mainHandler = new(Looper.MainLooper!);
+    private AndroidLocationSource? _locationSource;
+    private bool _locationForeground;
+    private bool _destroyed;
+
+    public static void Start(Context context, bool enableLocation = false)
     {
         var intent = new Intent(context, typeof(BackendService));
+        intent.PutExtra(EnableLocationExtra, enableLocation);
         if (OperatingSystem.IsAndroidVersionAtLeast(26))
             context.StartForegroundService(intent);
         else
@@ -69,10 +80,31 @@ internal sealed class BackendService : Service
     {
         // Enter the foreground immediately (must happen within ~5 s of StartForegroundService).
         var notification = BuildNotification();
-        if (OperatingSystem.IsAndroidVersionAtLeast(29))
-            StartForeground(NotificationId, notification, global::Android.Content.PM.ForegroundService.TypeSpecialUse);
-        else
-            StartForeground(NotificationId, notification);
+        bool useLocation = AndroidLocationSource.HasPermission(this)
+            && (_locationForeground || intent?.GetBooleanExtra(EnableLocationExtra, false) == true);
+        var type = OperatingSystem.IsAndroidVersionAtLeast(34)
+            ? global::Android.Content.PM.ForegroundService.TypeSpecialUse
+            : (global::Android.Content.PM.ForegroundService)0;
+        try
+        {
+            if (OperatingSystem.IsAndroidVersionAtLeast(29))
+                StartForeground(NotificationId, notification, type | (useLocation
+                    ? global::Android.Content.PM.ForegroundService.TypeLocation : 0));
+            else
+                StartForeground(NotificationId, notification);
+        }
+        catch (Java.Lang.SecurityException ex)
+        {
+            // Permission/activity visibility may have changed since the request. Keep the
+            // network guidance host available and retry location when the Activity resumes.
+            Console.WriteLine($"[BackendService] Location not available: {ex.Message}");
+            useLocation = false;
+            if (OperatingSystem.IsAndroidVersionAtLeast(29)) StartForeground(NotificationId, notification, type);
+            else StartForeground(NotificationId, notification);
+        }
+        _locationForeground = useLocation;
+        if (!useLocation) StopLocation();
+        else TryStartLocation();
 
         AcquireNetworkLocks();
 
@@ -91,6 +123,7 @@ internal sealed class BackendService : Service
                     {
                         await host.StartAsync().ConfigureAwait(false);
                         HostReady.TrySetResult(host.Port);
+                        _mainHandler.Post(TryStartLocation);
                     }
                     catch (Exception ex)
                     {
@@ -113,8 +146,34 @@ internal sealed class BackendService : Service
     // runs until the user answers Exit to the Back prompt (MainActivity), or force-stops the app
     // (state is saved on every Activity OnPause).
 
+    private void TryStartLocation()
+    {
+        if (_destroyed || !_locationForeground || _locationSource != null || _host?.IsRunning != true) return;
+        var gps = AndroidApp.Services?.GetService<IGpsService>();
+        if (gps == null) return;
+        try
+        {
+            _locationSource = new AndroidLocationSource(this, gps);
+            _locationSource.Start();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[BackendService] Location listener failed: {ex.Message}");
+            StopLocation();
+        }
+    }
+
+    private void StopLocation()
+    {
+        _locationSource?.Stop();
+        _locationSource?.Dispose();
+        _locationSource = null;
+    }
+
     public override void OnDestroy()
     {
+        _destroyed = true;
+        StopLocation();
         AndroidBackendHost? host;
         lock (Gate) { host = _host; _host = null; }
         if (host != null)

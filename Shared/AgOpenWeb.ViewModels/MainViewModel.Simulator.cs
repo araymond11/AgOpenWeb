@@ -50,7 +50,7 @@ public partial class MainViewModel
         // Mutual exclusion with a live GPS source: if real (parsed) GPS data
         // started arriving while the sim is running, stop the sim. The internal
         // sim and a live source must not drive the pipeline at once (see #478).
-        if (_gpsService.IsGpsLive)
+        if (_gpsService.IsGpsLive || _gpsService.IsTcpInputSelected)
         {
             IsSimulatorEnabled = false; // stops the timer + emits a final stationary frame
             return;
@@ -146,7 +146,7 @@ public partial class MainViewModel
         {
             // Mutual exclusion with a live GPS source: refuse to enable the sim
             // while real (parsed) GPS data is arriving over UDP (see #478).
-            if (value && !_isSimulatorEnabled && _gpsService.IsGpsLive)
+            if (value && !_isSimulatorEnabled && (_gpsService.IsGpsLive || _gpsService.IsTcpInputSelected))
             {
                 OnPropertyChanged(); // snap the bound toggle back to off
                 return;

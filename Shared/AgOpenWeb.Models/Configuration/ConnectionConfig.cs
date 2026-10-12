@@ -24,6 +24,13 @@ namespace AgOpenWeb.Models.Configuration;
 /// </summary>
 public class ConnectionConfig : ObservableObject
 {
+    private LocalGnssTcpSettings _localGnssTcp = new();
+    public LocalGnssTcpSettings LocalGnssTcp
+    {
+        get => _localGnssTcp;
+        set => SetProperty(ref _localGnssTcp, value);
+    }
+
     // NTRIP
     private string _ntripCasterHost = string.Empty;
     public string NtripCasterHost

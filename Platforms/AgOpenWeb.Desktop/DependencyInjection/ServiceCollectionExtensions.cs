@@ -77,6 +77,7 @@ public static class ServiceCollectionExtensions
 
         // Core services
         services.AddSingleton<IGpsService, GpsService>();
+        services.AddSingleton<AgOpenWeb.Services.Gps.LocalGnssTcpService>();
         services.AddSingleton<IDisplaySettingsService, DisplaySettingsService>();
         services.AddSingleton<IFieldStatisticsService, FieldStatisticsService>();
         services.AddSingleton<IGpsSimulationService, GpsSimulationService>();

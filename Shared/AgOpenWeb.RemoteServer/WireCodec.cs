@@ -710,6 +710,20 @@ public static class WireCodec
         }
         // GPS data lost (append-only): the host's debounced flag, so client and host agree.
         w.Write((byte)(s.GpsLost ? 1 : 0));
+        var localGps = s.LocalGnssTcp;
+        w.Write((byte)(localGps != null ? 1 : 0));
+        if (localGps != null)
+        {
+            w.Write((byte)(localGps.Enabled ? 1 : 0));
+            w.Write(localGps.Port);
+            w.Write((byte)localGps.State);
+            w.Write((double)localGps.Bytes);
+            w.Write((double)localGps.Fixes);
+            w.Write((double)localGps.Rejected);
+            w.Write((float)localGps.RateHz);
+            w.Write((float)localGps.LastFixAgeSeconds);
+            w.Write((float)localGps.ReceiverAgeMilliseconds);
+        }
         return ms.ToArray();
     }
 

@@ -539,7 +539,7 @@ public class AutoSteerService : IAutoSteerService
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public void ProcessGpsBuffer(byte[] buffer, int length)
     {
-        if (!_isEnabled) return;
+        if (!_isEnabled || _gpsService.IsTcpInputSelected) return;
 
         // PERF-05 #7 (autosteer-RX). Cycle = one GPS buffer parsed.
         // Marker .perf_autosteer shared with TX. Emits [AutoSteerRx-PERF].

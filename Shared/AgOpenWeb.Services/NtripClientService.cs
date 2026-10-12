@@ -915,8 +915,11 @@ public class NtripClientService : INtripClientService, IDisposable
         DateTime utc = DateTime.UtcNow;
         string timeStr = utc.ToString("HHmmss.ff", CultureInfo.InvariantCulture);
 
+        // OS locations may not supply mean-sea-level altitude. NMEA uses an empty
+        // field for unavailable data; never send the literal "NaN" to a caster.
+        string altitude = double.IsFinite(alt) ? alt.ToString("F1", inv) : "";
         // Build GGA sentence (without checksum yet)
-        string gga = string.Create(inv, $"GPGGA,{timeStr},{latStr},{latDir},{lonStr},{lonDir},{fixQuality},{sats:00},1.0,{alt:F1},M,0.0,M,,");
+        string gga = string.Create(inv, $"GPGGA,{timeStr},{latStr},{latDir},{lonStr},{lonDir},{fixQuality},{sats:00},1.0,{altitude},M,0.0,M,,");
 
         // Calculate checksum (XOR of all characters between $ and *)
         byte checksum = 0;

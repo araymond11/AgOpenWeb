@@ -5,6 +5,10 @@
   <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
   <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
   <uses-permission android:name="android.permission.WAKE_LOCK" />
+  <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+  <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+  <uses-feature android:name="android.hardware.location.gps" android:required="false" />
   <!-- All-in-one launcher: a foreground service keeps the in-process guidance host (control
        loop + UDP + LAN web feed) alive while the WebView Activity is backgrounded. specialUse
        has no daily cap (unlike dataSync on Android 15) and needs no companion-device prereq —
@@ -16,7 +20,7 @@
     <service
         android:name="com.agopenweb.android.BackendService"
         android:exported="false"
-        android:foregroundServiceType="specialUse">
+        android:foregroundServiceType="specialUse|location">
       <property
           android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
           android:value="agopenweb_guidance_host" />

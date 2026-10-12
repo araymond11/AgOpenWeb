@@ -12,6 +12,22 @@ namespace AgOpenWeb.Services.Tests.Gps;
 [NonParallelizable] // ConfigurationStore is a singleton
 public class GpsFixQualityValidatorTests
 {
+    [TestCase(4, 4, true)]
+    [TestCase(5, 4, false)]
+    [TestCase(4, 5, true)]
+    [TestCase(5, 5, true)]
+    [TestCase(2, 5, false)]
+    [TestCase(6, 4, false)]
+    [TestCase(7, 4, false)]
+    [TestCase(8, 4, false)]
+    [TestCase(4, 99, false)]
+    public void QualityCategories_AreNotNumericallyOrdered(int quality, int minimum, bool expected)
+    {
+        var store = new ConfigurationStore();
+        store.Connections.MinFixQuality = minimum;
+        Assert.That(GpsFixQualityValidator.IsAcceptable(quality, 0.6, 0.5, out _, store), Is.EqualTo(expected));
+    }
+
     [SetUp]
     public void SetUp()
     {

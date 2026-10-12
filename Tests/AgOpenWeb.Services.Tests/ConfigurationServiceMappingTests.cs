@@ -133,6 +133,7 @@ public class ConfigurationServiceMappingTests
         c.AgShareEnabled = true;
         c.GpsUpdateRate = 20;
         c.UseRtk = false;
+        c.LocalGnssTcp = new LocalGnssTcpSettings(true, 12000);
 
         _service.SaveAppSettings();
         ConfigurationStore.SetInstance(new ConfigurationStore());
@@ -152,6 +153,7 @@ public class ConfigurationServiceMappingTests
             Assert.That(r.AgShareEnabled, Is.True);
             Assert.That(r.GpsUpdateRate, Is.EqualTo(20));
             Assert.That(r.UseRtk, Is.False);
+            Assert.That(r.LocalGnssTcp, Is.EqualTo(new LocalGnssTcpSettings(true, 12000)));
         });
     }
 

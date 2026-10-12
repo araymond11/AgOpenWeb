@@ -12,6 +12,18 @@ namespace AgOpenWeb.Services.Tests;
 [NonParallelizable]
 public class NtripGgaCultureTests
 {
+    [Test]
+    public void Gga_UnknownAltitude_UsesEmptyNmeaField()
+    {
+        using var svc = new NtripClientService(NSubstitute.Substitute.For<IGpsService>(),
+            NullLogger<NtripClientService>.Instance);
+        var gen = typeof(NtripClientService).GetMethod("GenerateGgaSentence",
+            BindingFlags.NonPublic | BindingFlags.Instance)!;
+        var gga = (string)gen.Invoke(svc, new object[] { 52.5, -5.25, double.NaN, 1, 0 })!;
+        Assert.That(gga.Split('*')[0].Split(',')[9], Is.Empty);
+        Assert.That(gga, Does.Not.Contain("NaN"));
+    }
+
     [TestCase("de-DE")]
     [TestCase("el-GR")]
     [TestCase("en-US")]

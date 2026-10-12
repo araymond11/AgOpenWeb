@@ -151,6 +151,7 @@ namespace AgOpenWeb.Models
 
         /// <summary>NTRIP on/off (Network IO). Off: the app does not connect to a caster.</summary>
         public bool NtripEnabled { get; set; } = true;
+        public Configuration.LocalGnssTcpSettings LocalGnssTcp { get; set; } = new();
 
         // Vehicle profile settings
         public string LastUsedVehicleProfile { get; set; } = string.Empty;

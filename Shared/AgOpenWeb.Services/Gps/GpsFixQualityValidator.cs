@@ -12,7 +12,8 @@ namespace AgOpenWeb.Services.Gps;
 /// Fix-quality gate extracted from <c>NmeaParserService.ParsePANDA</c>. A fix
 /// is acceptable when its quality, HDOP, and differential age are all within
 /// the user-configured thresholds. Called by the cycle worker at the top of
-/// each tick — rejected fixes abort the cycle without writing state.
+/// each tick — rejected fixes are marked invalid while the cycle still reports
+/// quality transitions and applies the configured RTK-loss action.
 /// </summary>
 public static class GpsFixQualityValidator
 {
@@ -31,7 +32,8 @@ public static class GpsFixQualityValidator
     {
         var config = configStore.Connections;
 
-        if (fixQuality < config.MinFixQuality)
+        if (QualityRank(config.MinFixQuality) < 0
+            || QualityRank(fixQuality) < QualityRank(config.MinFixQuality) || QualityRank(fixQuality) < 0)
         {
             rejectionReason = $"Fix quality {fixQuality} below minimum {config.MinFixQuality}";
             return false;
@@ -55,4 +57,10 @@ public static class GpsFixQualityValidator
         rejectionReason = null;
         return true;
     }
+
+    // GGA: 4=fixed, 5=float. Estimated/manual/simulator codes (6–8) are not RTK.
+    private static int QualityRank(int quality) => quality switch
+    {
+        0 => 0, 1 => 1, 2 => 2, 5 => 3, 4 => 4, _ => -1
+    };
 }

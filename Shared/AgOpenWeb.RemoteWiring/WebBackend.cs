@@ -54,6 +54,10 @@ public sealed class WebBackend
 
         WireCrossServices(sp);
 
+        // Select before constructing the VM so a saved simulator preference cannot
+        // publish while TCP is selected. The DI container owns cancellation/disposal.
+        sp.GetService<AgOpenWeb.Services.Gps.LocalGnssTcpService>()?.Start();
+
         // Construct the single MainViewModel (starts the control loop + render-pull /
         // status timers on the host loop).
         var vm = sp.GetRequiredService<MainViewModel>();
