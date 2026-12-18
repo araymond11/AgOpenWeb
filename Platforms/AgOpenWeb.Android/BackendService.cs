@@ -48,6 +48,14 @@ internal sealed class BackendService : Service
     /// refused" first paint). Recreated per service start.</summary>
     public static TaskCompletionSource<int> HostReady { get; private set; } =
         new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private static TaskCompletionSource<bool> HostStopped { get; set; } = CompletedStopSignal();
+
+    private static TaskCompletionSource<bool> CompletedStopSignal()
+    {
+        var signal = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        signal.SetResult(true);
+        return signal;
+    }
 
     private const string EnableLocationExtra = "enableLocation";
     private readonly Handler _mainHandler = new(Looper.MainLooper!);
@@ -65,8 +73,32 @@ internal sealed class BackendService : Service
             context.StartService(intent);
     }
 
+    /// <summary>Start a fresh host and return the readiness task for that exact start.</summary>
+    public static Task<int> StartAndWaitAsync(Context context, bool enableLocation = false)
+    {
+        Task<int> ready;
+        lock (Gate)
+        {
+            if (_host == null && HostReady.Task.IsCompleted)
+                HostReady = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+            ready = HostReady.Task;
+        }
+        Start(context, enableLocation);
+        return ready;
+    }
+
     /// <summary>Stop the host (the user chose Exit). <see cref="OnDestroy"/> saves state.</summary>
     public static void Stop(Context context) => context.StopService(new Intent(context, typeof(BackendService)));
+
+    /// <summary>Stop the host and wait until its final settings/state save has completed.</summary>
+    public static async Task StopAndWaitAsync(Context context, TimeSpan timeout)
+    {
+        Task stopped;
+        lock (Gate) stopped = HostStopped.Task;
+        if (stopped.IsCompleted && _host == null) return;
+        Stop(context);
+        await stopped.WaitAsync(timeout).ConfigureAwait(false);
+    }
 
     public override IBinder? OnBind(Intent? intent) => null;
 
@@ -115,6 +147,7 @@ internal sealed class BackendService : Service
             {
                 if (HostReady.Task.IsCompleted)
                     HostReady = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+                HostStopped = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
                 var host = new AndroidBackendHost();
                 _host = host;
                 _ = Task.Run(async () =>
@@ -183,6 +216,7 @@ internal sealed class BackendService : Service
             catch (Exception ex) { Console.WriteLine($"[BackendService] host stop failed: {ex.Message}"); }
         }
         ReleaseNetworkLocks();
+        HostStopped.TrySetResult(true);
         base.OnDestroy();
     }
 

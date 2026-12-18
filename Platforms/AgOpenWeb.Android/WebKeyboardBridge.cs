@@ -19,4 +19,12 @@ public sealed class WebKeyboardBridge : Java.Lang.Object
     [JavascriptInterface]
     [Export("hideKeyboard")]
     public void HideKeyboard() => MainActivity.HideSoftKeyboard();
+
+    [JavascriptInterface]
+    [Export("backupData")]
+    public void BackupData() => MainActivity.StartOperatorDataBackup();
+
+    [JavascriptInterface]
+    [Export("restoreData")]
+    public void RestoreData() => MainActivity.StartOperatorDataRestore();
 }

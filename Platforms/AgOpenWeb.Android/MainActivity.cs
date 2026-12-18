@@ -15,6 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 using System;
+using System.IO;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Android.App;
 using Android.Content;
@@ -26,7 +28,9 @@ using Android.Webkit;
 using Android.Widget;
 using Android.Window;
 using Microsoft.Extensions.DependencyInjection;
+using AgOpenWeb.Services;
 using AgOpenWeb.Services.Interfaces;
+using AgOpenWeb.Services.Storage;
 
 namespace AgOpenWeb.Android;
 
@@ -72,7 +76,11 @@ public class MainActivity : Activity
     private WebView? _web;
     private TextView? _splash;
     private bool _destroyed;
+    private bool _archiveBusy;
     private BackCallback? _backCallback;
+
+    private const int CreateBackupDocumentRequest = 2001;
+    private const int OpenBackupDocumentRequest = 2002;
 
     protected override void OnCreate(Bundle? savedInstanceState)
     {
@@ -313,6 +321,223 @@ public class MainActivity : Activity
                 System.Diagnostics.Debug.WriteLine($"[MainActivity] HideSoftKeyboard failed: {ex.Message}");
             }
         });
+    }
+
+    // ---- portable operator-data backup / restore --------------------------------------------
+
+    public static void StartOperatorDataBackup()
+    {
+        var activity = Instance;
+        activity?.RunOnUiThread(activity.LaunchBackupDocumentPicker);
+    }
+
+    public static void StartOperatorDataRestore()
+    {
+        var activity = Instance;
+        activity?.RunOnUiThread(activity.LaunchRestoreDocumentPicker);
+    }
+
+    private void LaunchBackupDocumentPicker()
+    {
+        if (_archiveBusy) return;
+        SaveAppState();
+        var intent = new Intent(Intent.ActionCreateDocument);
+        intent.AddCategory(Intent.CategoryOpenable);
+        intent.SetType("application/zip");
+        intent.PutExtra(Intent.ExtraTitle, $"AgOpenWeb-backup-{DateTime.Now:yyyy-MM-dd-HHmm}.zip");
+        try { StartActivityForResult(intent, CreateBackupDocumentRequest); }
+        catch (Exception ex) { NotifyArchiveResult("backup", false, $"Could not open the file picker: {ex.Message}"); }
+    }
+
+    private void LaunchRestoreDocumentPicker()
+    {
+        if (_archiveBusy) return;
+        var intent = new Intent(Intent.ActionOpenDocument);
+        intent.AddCategory(Intent.CategoryOpenable);
+        intent.SetType("application/zip");
+        intent.PutExtra(Intent.ExtraMimeTypes, new[] { "application/zip", "application/octet-stream" });
+        try { StartActivityForResult(intent, OpenBackupDocumentRequest); }
+        catch (Exception ex) { NotifyArchiveResult("restore", false, $"Could not open the file picker: {ex.Message}"); }
+    }
+
+#pragma warning disable CS0672 // StartActivityForResult is required down to this app's API 23 minimum.
+    protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
+    {
+        base.OnActivityResult(requestCode, resultCode, data);
+        if (requestCode is not (CreateBackupDocumentRequest or OpenBackupDocumentRequest)) return;
+        if (resultCode != Result.Ok || data?.Data is null)
+        {
+            NotifyArchiveResult(requestCode == CreateBackupDocumentRequest ? "backup" : "restore", false, "Cancelled.");
+            return;
+        }
+
+        var uri = data.Data;
+        if (requestCode == CreateBackupDocumentRequest)
+        {
+            _ = WriteOperatorDataBackupAsync(uri);
+            return;
+        }
+
+        new AlertDialog.Builder(this)
+            .SetTitle("Restore AgOpenWeb backup?")!
+            .SetMessage("This replaces all fields, boundaries, jobs, vehicle profiles, tools, NTRIP profiles and app settings. A safety backup of the current data will be created first.")!
+            .SetPositiveButton("Restore", (_, _) => _ = RestoreOperatorDataAsync(uri))!
+            .SetNegativeButton("Cancel", (_, _) => NotifyArchiveResult("restore", false, "Cancelled."))!
+            .Show();
+    }
+#pragma warning restore CS0672
+
+    private async Task WriteOperatorDataBackupAsync(global::Android.Net.Uri uri)
+    {
+        if (_archiveBusy) return;
+        _archiveBusy = true;
+        NotifyArchiveResult("backup", true, "Creating backup…");
+        try
+        {
+            SaveAppState();
+            var result = await Task.Run(() =>
+            {
+                using var output = ContentResolver?.OpenOutputStream(uri, "w")
+                    ?? throw new IOException("Android could not open the selected destination.");
+                return OperatorDataArchive.Create(output, AppDataRoot.Documents);
+            });
+            var message = $"Backup saved: {result.FileCount} files ({FormatBytes(result.UncompressedBytes)}).";
+            NotifyArchiveResult("backup", true, message);
+            Toast.MakeText(this, message, ToastLength.Long)?.Show();
+        }
+        catch (Exception ex)
+        {
+            NotifyArchiveResult("backup", false, $"Backup failed: {ex.Message}");
+            Toast.MakeText(this, $"Backup failed: {ex.Message}", ToastLength.Long)?.Show();
+        }
+        finally { _archiveBusy = false; }
+    }
+
+    private async Task RestoreOperatorDataAsync(global::Android.Net.Uri uri)
+    {
+        if (_archiveBusy) return;
+        _archiveBusy = true;
+        NotifyArchiveResult("restore", true, "Validating backup…");
+        ShowArchiveSplash("Validating backup…");
+        bool backendStopRequested = false;
+        bool backendRestarted = false;
+        string? error = null;
+        OperatorDataArchive.RestoreResult? result = null;
+        try
+        {
+            SaveAppState();
+            backendStopRequested = true;
+            await BackendService.StopAndWaitAsync(this, TimeSpan.FromSeconds(30));
+            ShowArchiveSplash("Restoring AgOpenWeb data…");
+            result = await Task.Run(() =>
+            {
+                var temp = Path.Combine(CacheDir?.AbsolutePath ?? Path.GetTempPath(),
+                    $"AgOpenWeb-restore-{Guid.NewGuid():N}.zip");
+                try
+                {
+                    using (var input = ContentResolver?.OpenInputStream(uri)
+                               ?? throw new IOException("Android could not open the selected backup."))
+                    using (var output = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                        CopyBackupWithLimit(input, output, 4L * 1024 * 1024 * 1024);
+                    using var seekable = new FileStream(temp, FileMode.Open, FileAccess.Read, FileShare.Read);
+                    return OperatorDataArchive.Restore(seekable, AppDataRoot.Documents);
+                }
+                finally { try { File.Delete(temp); } catch { } }
+            });
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+
+        // Always bring guidance back, even when validation/restoration failed.
+        if (backendStopRequested)
+        {
+            try
+            {
+                ShowArchiveSplash("Restarting AgOpenWeb…");
+                await BackendService.StartAndWaitAsync(this, Services.AndroidLocationSource.HasPermission(this))
+                    .WaitAsync(TimeSpan.FromSeconds(120));
+                backendRestarted = true;
+            }
+            catch (Exception ex)
+            {
+                error = error is null ? $"Data restored, but AgOpenWeb could not restart: {ex.Message}"
+                    : $"{error} AgOpenWeb could not restart: {ex.Message}";
+            }
+        }
+
+        _archiveBusy = false;
+        if (error is not null)
+        {
+            var failureMessage = result is null ? $"Restore failed: {error}" : error;
+            NotifyArchiveResult("restore", false, failureMessage);
+            Toast.MakeText(this, failureMessage, ToastLength.Long)?.Show();
+            if (backendStopRequested && !backendRestarted)
+                ShowArchiveSplash($"{failureMessage}\n\nClose AgOpenWeb and open it again.");
+            else
+                HideArchiveSplash();
+            return;
+        }
+
+        var message = $"Restore complete: {result!.FileCount} files. AgOpenWeb is reloading.";
+        Toast.MakeText(this, message, ToastLength.Long)?.Show();
+        NotifyArchiveResult("restore", true, message);
+        ReloadWebAppAfterRestore();
+    }
+
+    private void ReloadWebAppAfterRestore()
+    {
+        RunOnUiThread(() =>
+        {
+            _hostUp = true;
+            _loaded = false;
+            _attempts = 0;
+            if (_splash != null) { _splash.Text = "Loading restored AgOpenWeb data…"; _splash.Visibility = ViewStates.Visible; }
+            _web?.ClearCache(true);
+            _web?.LoadUrl($"http://localhost:{LauncherPort}/");
+        });
+    }
+
+    private void ShowArchiveSplash(string message) => RunOnUiThread(() =>
+    {
+        if (_splash == null) return;
+        _splash.Text = message;
+        _splash.Visibility = ViewStates.Visible;
+    });
+
+    private void HideArchiveSplash() => RunOnUiThread(() =>
+    {
+        if (_splash != null) _splash.Visibility = ViewStates.Gone;
+    });
+
+    private void NotifyArchiveResult(string operation, bool success, string message) => RunOnUiThread(() =>
+    {
+        var js = $"window.agopenwebArchiveResult?.({JsonSerializer.Serialize(operation)},{(success ? "true" : "false")},{JsonSerializer.Serialize(message)});";
+        _web?.EvaluateJavascript(js, null);
+    });
+
+    private static string FormatBytes(long bytes)
+    {
+        string[] units = ["B", "KB", "MB", "GB"];
+        double value = bytes;
+        int unit = 0;
+        while (value >= 1024 && unit < units.Length - 1) { value /= 1024; unit++; }
+        return $"{value:0.#} {units[unit]}";
+    }
+
+    private static void CopyBackupWithLimit(Stream input, Stream output, long maxBytes)
+    {
+        var buffer = new byte[128 * 1024];
+        long total = 0;
+        int read;
+        while ((read = input.Read(buffer, 0, buffer.Length)) > 0)
+        {
+            total = checked(total + read);
+            if (total > maxBytes) throw new InvalidDataException("The selected backup exceeds the 4 GiB safety limit.");
+            output.Write(buffer, 0, read);
+        }
+        output.Flush();
     }
 
     private const int RuntimePermissionsRequest = 1001;

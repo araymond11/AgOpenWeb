@@ -251,7 +251,10 @@ let imageryVer = null;   // version currently loaded (cache-bust on change)
 
 // ---- field geo origin (lat/lon at E=0,N=0) — for the satellite-tile underlay. ----
 let originLat = 0, originLon = 0;
-let satEnabled = false;  // true while drawing a boundary on satellite imagery
+// Live aerial underlay. The operator can keep it visible during normal work; the
+// boundary-on-map flow temporarily enables it and restores the previous choice.
+let satEnabled = (() => { try { return localStorage.getItem('agopenweb.aerial') === '1'; } catch { return false; } })();
+let satBeforeBoundary = false;
 
 // ---- client-owned camera (never crosses the wire) ----
 let pxPerM = 4.0;
@@ -1641,7 +1644,8 @@ function drawCurveMarksSk(canvas) {
 let satBnd = false;      // drawing a boundary on the satellite underlay
 let satPts = [];         // [{e,n}] polygon vertices (preview only)
 function startSatBoundary() {
-  satEnabled = true; satBnd = true; satPts = [];
+  satBeforeBoundary = satEnabled; satEnabled = true; satBnd = true; satPts = [];
+  updateAerialButton();
   lnCloseAll();                           // close the boundary menu
   showAbBar(false, true, true);           // Undo + Finish + Cancel
   startMapTap({ hint: tr('Tap the field corners on the imagery — Finish when done'), onTap: satTap });
@@ -1656,7 +1660,8 @@ function satFinish() {
 }
 function satCancel() { endSatBoundary(); }
 function endSatBoundary() {
-  satBnd = false; satEnabled = false; satPts = [];
+  satBnd = false; satEnabled = satBeforeBoundary; satPts = [];
+  updateAerialButton();
   drawBar.classList.remove('show'); endMapTap(); hintEl.classList.remove('show');
 }
 
@@ -1896,6 +1901,19 @@ const LN_NAV_PANELS = ['screenalerts', 'tools', 'rollcorr', 'fieldtools', 'field
 // moment a problem shows, since the dump holds only the last 60 s of GPS data.
 const NO_SCRIM = new Set(['smartwas', 'recpath', 'boundaryplayer', 'fieldbuilder', 'bugreport']);
 const lnScrim = document.getElementById('ln-scrim');
+const aerialButton = document.getElementById('ln-aerial');
+function updateAerialButton() {
+  if (!aerialButton) return;
+  aerialButton.classList.toggle('active', satEnabled);
+  aerialButton.setAttribute('aria-pressed', satEnabled ? 'true' : 'false');
+}
+function setAerialEnabled(enabled) {
+  satEnabled = !!enabled;
+  try { localStorage.setItem('agopenweb.aerial', satEnabled ? '1' : '0'); } catch { /* private mode */ }
+  updateAerialButton();
+  if (satEnabled && (!scene || !scene.hasField)) showToast(tr('Open a field to display aerial imagery.'));
+}
+updateAerialButton();
 function lnCloseAll() {
   for (const id of LN_NAV_PANELS) document.getElementById(id).classList.remove('open');
   lnScrim.classList.remove('open');
@@ -1919,6 +1937,10 @@ function lnOpen(panelId, navBtnId, onOpen) {
 // map from panning / the background from actuating).
 lnScrim.addEventListener('pointerdown', e => { e.stopPropagation(); lnCloseAll(); });
 for (const id of LN_NAV_PANELS) document.getElementById(id).addEventListener('pointerdown', e => e.stopPropagation());
+aerialButton.addEventListener('pointerdown', e => {
+  e.preventDefault(); e.stopPropagation();
+  setAerialEnabled(!satEnabled);
+});
 document.getElementById('ln-screenalerts').addEventListener('pointerdown', e => {
   e.stopPropagation();
   if (document.getElementById('screenalerts').classList.contains('open')) lnCloseAll();
@@ -3365,6 +3387,36 @@ for (const b of document.querySelectorAll('#appsettings .ln-segbtn[data-units]')
   b.addEventListener('pointerdown', e => { e.stopPropagation(); transport.send('config.set|units:' + b.dataset.units); });
 for (const b of document.querySelectorAll('#appsettings .as-tgl'))
   b.addEventListener('pointerdown', e => { e.stopPropagation(); cfgSend(b.dataset.key, b.classList.contains('active') ? '0' : '1'); });
+
+// Android's Storage Access Framework owns the actual destination/source picker. Keeping file
+// access in the native shell avoids broad storage permissions and lets the operator use local,
+// SD-card or cloud document providers. Remote browsers cannot restore the Android host directly.
+const archiveStatus = document.getElementById('as-archive-status');
+function nativeArchiveAvailable(method) {
+  return !!(window.agnative && typeof window.agnative[method] === 'function');
+}
+document.getElementById('as-backup').addEventListener('pointerdown', e => {
+  e.stopPropagation();
+  if (!nativeArchiveAvailable('backupData')) {
+    archiveStatus.textContent = tr('Backup and restore are available in the Android app on the host tablet.');
+    return;
+  }
+  archiveStatus.textContent = tr('Choose where to save the backup…');
+  window.agnative.backupData();
+});
+document.getElementById('as-restore').addEventListener('pointerdown', e => {
+  e.stopPropagation();
+  if (!nativeArchiveAvailable('restoreData')) {
+    archiveStatus.textContent = tr('Backup and restore are available in the Android app on the host tablet.');
+    return;
+  }
+  archiveStatus.textContent = tr('Choose an AgOpenWeb backup to restore…');
+  window.agnative.restoreData();
+});
+window.agopenwebArchiveResult = (operation, success, message) => {
+  archiveStatus.textContent = message || '';
+  archiveStatus.style.color = success ? '' : '#ff8b8b';
+};
 
 // Language picker
 function renderLanguage() {
@@ -5722,8 +5774,8 @@ function drawImageWorldSk(canvas, img, minE, minN, maxE, maxN, filter, mipMode) 
   canvas.drawImageOptions(img, 0, 0, filter, mip, null);
   canvas.restore();
 }
-// ---- satellite tile underlay (Phase MT — Draw boundary on map) ----
-// A slippy-map of keyless Bing aerial tiles drawn world-positioned under the field, so
+// ---- satellite tile underlay (boundary drawing + optional live operator layer) ----
+// A slippy-map of aerial tiles drawn world-positioned under the field, so
 // the existing pan/zoom frames it and the s2w tap primitive draws the boundary on it.
 // Tiles are proxied through the host (/sattile/<quadkey>) to avoid CORS taint. Flat-earth
 // E/N↔lat/lon around the field origin is sub-metre accurate at field scale (the saved
@@ -6067,7 +6119,7 @@ function renderSkia(canvas, rp) {
   canvas.scale(dpr, dpr); // work in CSS px so w2s + stroke widths match
   updateLineWidths(); // world-metre line weights × current zoom (matches native)
   drawGroundTextureSk(canvas); // ground backdrop (under everything)
-  drawSatelliteSk(canvas); // Bing aerial underlay while drawing a boundary on map
+  drawSatelliteSk(canvas); // optional live aerial underlay (also used to draw boundaries)
   drawImagerySk(canvas); // imagery overlays the ground where present
   drawCoverageSk(canvas);
   drawCoverageEdgeSk(canvas); // crisp vector perimeter over the raster (server-fed)

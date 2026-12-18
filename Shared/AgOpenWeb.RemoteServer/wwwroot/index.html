@@ -22,6 +22,8 @@
       --sab: env(safe-area-inset-bottom, 0px);
       --sal: env(safe-area-inset-left, 0px);
       --sar: env(safe-area-inset-right, 0px);
+      --brand: #168447;
+      --brand-strong: #0f6b38;
     }
     /* ===== Theme palette =====
        Day/Night theme. The dark (night) values below are the ORIGINAL literals the
@@ -79,6 +81,7 @@
       background: var(--float-bg); border-bottom: 1px solid var(--border-2);
       color: var(--text-2); font: 600 15px system-ui, sans-serif;
       user-select: none; -webkit-user-select: none;
+      box-shadow: inset 0 3px 0 var(--brand), 0 2px 10px rgba(0,0,0,0.22);
     }
     #sb-diag {
       position: fixed; top: calc(var(--sat) + 46px); left: 0; right: 0; height: 26px; display: none;
@@ -318,7 +321,9 @@
     /* Left nav (Phase 9) — vertical button bar + non-modal flyout panels. */
     #leftnav { position: fixed; left: var(--sal); top: calc(56px + var(--sat)); display: flex; flex-direction: column;
       gap: 6px; padding: 8px 8px 8px 0; background: var(--float-bg);
-      border: 1px solid var(--border-2); border-left: 0; border-radius: 0 10px 10px 0; z-index: 32; }
+      border: 1px solid var(--border-2); border-left: 0; border-radius: 0 10px 10px 0; z-index: 32;
+      max-height: calc(100vh - 74px - var(--sat) - var(--sab)); overflow-y: auto; scrollbar-width: none; }
+    #leftnav::-webkit-scrollbar { display: none; }
     /* Transparent light-dismiss scrim behind an open chain panel: map stays visible,
        an outside tap closes the chain and is CONSUMED (no map pan / no background
        actuation) — the blocking safety, minus the dimming. Sits above the map +
@@ -327,10 +332,13 @@
     .ln-scrim { position: fixed; inset: 0; z-index: 30; display: none; background: transparent; }
     .ln-scrim.open { display: block; }
     .ln-btn { width: 56px; height: 56px; border: 0; border-radius: 8px; padding: 8px;
-      background: rgba(var(--ov),0.08); color: var(--text); cursor: pointer; box-sizing: border-box; }
+      background: rgba(var(--ov),0.08); color: var(--text); cursor: pointer; box-sizing: border-box;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
     .ln-btn:hover { background: rgba(var(--ov),0.16); }
-    .ln-btn.active { background: var(--sel); }
+    .ln-btn.active { background: var(--brand); color: #fff; }
     .ln-ic { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+    .nav-label { display: none; pointer-events: none; color: inherit; font: 700 9px/1.05 system-ui, sans-serif;
+      text-align: center; white-space: normal; }
     .ln-panel { position: fixed; left: calc(80px + var(--sal)); top: calc(56px + var(--sat)); display: none; min-width: 220px;
       max-width: calc(100vw - 96px); color: var(--text);
       background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
@@ -1050,6 +1058,29 @@
     #rn-readonly { color: #ff7a3d; font: 600 10px ui-monospace, monospace; text-align: center; min-height: 12px; }
     /* Dimmed when this client doesn't hold control — the buttons are inert. */
     #rightnav.locked .rn-btn { opacity: 0.5; cursor: default; }
+    /* Operator-first chrome. Labels remain visible on common 8–12 inch tablets, while
+       every existing panel and command stays available. At landscape widths the bars
+       become wide labelled rails; portrait keeps a compact icon-over-label layout. */
+    @media (min-width: 700px) and (min-height: 560px) {
+      #leftnav { width: 72px; padding-right: 6px; }
+      .ln-btn { width: 64px; height: 62px; padding: 5px 4px; }
+      .ln-ic { width: 34px; height: 34px; flex: none; }
+      .nav-label { display: block; }
+      .ln-panel { left: calc(88px + var(--sal)); max-width: calc(100vw - 104px); }
+      #rightnav { width: 72px; }
+      .rn-btn { width: 64px; height: 62px; padding: 5px 4px; }
+      .rn-ic { width: 34px; height: 34px; flex: none; }
+    }
+    @media (min-width: 1000px) and (orientation: landscape) {
+      #leftnav { width: 118px; }
+      .ln-btn { width: 110px; height: 52px; padding: 6px 8px; flex-direction: row; justify-content: flex-start; gap: 8px; }
+      .ln-ic { width: 32px; height: 32px; }
+      .nav-label { font-size: 11px; line-height: 1.1; text-align: left; }
+      .ln-panel { left: calc(134px + var(--sal)); max-width: calc(100vw - 150px); }
+      #rightnav { width: 118px; }
+      .rn-btn { width: 110px; height: 52px; padding: 6px 8px; flex-direction: row; justify-content: flex-start; gap: 8px; }
+      .rn-ic { width: 32px; height: 32px; }
+    }
     /* Lower-right cluster (Phase 4): roll gauge + camera/mode pad. Clock separate. */
     #lowerright { position: fixed; right: calc(14px + var(--sar)); bottom: calc(72px + var(--sab)); display: flex; flex-direction: column;
       align-items: flex-end; gap: 10px; pointer-events: none; }
@@ -1314,13 +1345,14 @@
   <!-- Left nav (Phase 9) — vertical button bar mirroring LeftNavigationPanel; grows
        button-by-button as sub-phases land. Each opens a non-modal panel to its right. -->
   <div id="leftnav">
-    <button id="ln-filemenu" class="ln-btn" title="File / Application Menu"><img class="ln-ic" src="/icons/fileMenu.png" alt="File Menu"></button>
-    <button id="ln-screenalerts" class="ln-btn" title="Screen &amp; Alerts"><img class="ln-ic" src="/icons/NavigationSettings.png" alt="Screen & Alerts"></button>
-    <button id="ln-tools" class="ln-btn" title="Tools"><img class="ln-ic" src="/icons/SpecialFunctions.png" alt="Tools"></button>
-    <button id="ln-vehicle" class="ln-btn" title="Vehicle &amp; Tool Configuration"><img class="ln-ic" src="/icons/Settings48.png" alt="Vehicle & Tool Configuration"></button>
-    <button id="ln-autosteer" class="ln-btn" title="AutoSteer Configuration"><img class="ln-ic" src="/icons/AutoSteerConf.png" alt="AutoSteer Configuration"></button>
-    <button id="ln-fieldops" class="ln-btn" title="Field Operations"><img class="ln-ic" src="/icons/JobActive.png" alt="Field Operations"></button>
-    <button id="ln-fieldtools" class="ln-btn" title="Field Tools"><img class="ln-ic" src="/icons/FieldTools.png" alt="Field Tools"></button>
+    <button id="ln-filemenu" class="ln-btn" title="File / Application Menu"><img class="ln-ic" src="/icons/fileMenu.png" alt="File Menu"><span class="nav-label">Menu</span></button>
+    <button id="ln-screenalerts" class="ln-btn" title="Screen &amp; Alerts"><img class="ln-ic" src="/icons/NavigationSettings.png" alt="Screen & Alerts"><span class="nav-label">Display</span></button>
+    <button id="ln-aerial" class="ln-btn" title="Aerial imagery"><img class="ln-ic" src="/icons/BoundaryByMap.png" alt="Aerial imagery"><span class="nav-label">Aerial</span></button>
+    <button id="ln-tools" class="ln-btn" title="Tools"><img class="ln-ic" src="/icons/SpecialFunctions.png" alt="Tools"><span class="nav-label">Tools</span></button>
+    <button id="ln-vehicle" class="ln-btn" title="Vehicle &amp; Tool Configuration"><img class="ln-ic" src="/icons/Settings48.png" alt="Vehicle & Tool Configuration"><span class="nav-label">Vehicle &amp; Tool</span></button>
+    <button id="ln-autosteer" class="ln-btn" title="AutoSteer Configuration"><img class="ln-ic" src="/icons/AutoSteerConf.png" alt="AutoSteer Configuration"><span class="nav-label">AutoSteer</span></button>
+    <button id="ln-fieldops" class="ln-btn" title="Field Operations"><img class="ln-ic" src="/icons/JobActive.png" alt="Field Operations"><span class="nav-label">Work</span></button>
+    <button id="ln-fieldtools" class="ln-btn" title="Field Tools"><img class="ln-ic" src="/icons/FieldTools.png" alt="Field Tools"><span class="nav-label">Field</span></button>
     <button id="ln-network" class="ln-btn" title="Network IO">
       <svg class="ln-ic" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" style="stroke:currentColor;fill:currentColor">
         <line x1="24" y1="24" x2="24" y2="10" stroke-width="2.5"/>
@@ -1331,6 +1363,7 @@
         <circle cx="11" cy="37" r="6"/>
         <circle cx="37" cy="37" r="6"/>
       </svg>
+      <span class="nav-label">Connections</span>
     </button>
   </div>
   <!-- Screen & Alerts (Phase 9a) — non-modal flyout. Units toggle proves the config
@@ -2495,6 +2528,13 @@
     </div>
     <div class="cfg-label" style="margin-top:10px">App Directories</div>
     <div id="as-dirs" class="as-dirs"></div>
+    <div class="cfg-label" style="margin-top:12px">Backup &amp; Restore</div>
+    <div class="fo-grid">
+      <button class="fo-btn" id="as-backup">Save Backup</button>
+      <button class="fo-btn" id="as-restore">Restore Backup</button>
+    </div>
+    <div class="sa-hint" style="margin-top:7px">The ZIP contains fields, boundaries, jobs, vehicles, tools, NTRIP profiles and app settings. It can contain NTRIP credentials; store it securely.</div>
+    <div class="sa-hint" id="as-archive-status" style="margin-top:6px"></div>
   </div>
   <!-- Language picker. -->
   <div id="language" class="ln-panel fm-panel">
@@ -2607,12 +2647,12 @@
     </div>
   </div>
   <div id="rightnav">
-    <button id="rn-contour" class="rn-btn"><img id="rn-contour-i" class="rn-ic" alt="Contour"></button>
-    <button id="rn-contourlock" class="rn-btn" style="display:none"><img id="rn-contourlock-i" class="rn-ic" alt="Contour lock"></button>
-    <button id="rn-manual" class="rn-btn"><img id="rn-manual-i" class="rn-ic" alt="Manual"></button>
-    <button id="rn-auto" class="rn-btn"><img id="rn-auto-i" class="rn-ic" alt="Sections"></button>
-    <button id="rn-youturn" class="rn-btn"><img id="rn-youturn-i" class="rn-ic" alt="U-Turn"></button>
-    <button id="rn-steer" class="rn-btn"><img id="rn-steer-i" class="rn-ic" alt="AutoSteer"></button>
+    <button id="rn-contour" class="rn-btn" title="Contour"><img id="rn-contour-i" class="rn-ic" alt="Contour"><span class="nav-label">Contour</span></button>
+    <button id="rn-contourlock" class="rn-btn" style="display:none" title="Contour lock"><img id="rn-contourlock-i" class="rn-ic" alt="Contour lock"><span class="nav-label">Lock</span></button>
+    <button id="rn-manual" class="rn-btn" title="Manual sections"><img id="rn-manual-i" class="rn-ic" alt="Manual"><span class="nav-label">Manual</span></button>
+    <button id="rn-auto" class="rn-btn" title="Auto sections"><img id="rn-auto-i" class="rn-ic" alt="Sections"><span class="nav-label">Automatic</span></button>
+    <button id="rn-youturn" class="rn-btn" title="U-Turn"><img id="rn-youturn-i" class="rn-ic" alt="U-Turn"><span class="nav-label">U-Turn</span></button>
+    <button id="rn-steer" class="rn-btn" title="AutoSteer"><img id="rn-steer-i" class="rn-ic" alt="AutoSteer"><span class="nav-label">AutoSteer</span></button>
     <div id="rn-readonly"></div>
   </div>
   <!-- Lower-right: roll gauge (SVG paths reused from the native gauge) + camera pad. -->

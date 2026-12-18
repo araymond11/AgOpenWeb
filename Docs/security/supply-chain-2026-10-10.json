@@ -1,0 +1,863 @@
+{
+  "audit_date": "2026-10-10",
+  "scope": "Installed Android build toolchain, 21 Android resolved NuGet dependencies plus 2 other cached packages, CanvasKit and packaged native inputs. No build, restore, app or downloaded tool execution.",
+  "authenticity_method": "HTTPS publisher/registry reference archives; published checksums where available; SHA-256/byte comparison of installed payloads. No independent author certificate-chain verification or reproducible source rebuild.",
+  "vulnerability_feed": [
+    {
+      "@name": "base",
+      "@id": "https://api.nuget.org/v3-vulnerabilities/2026.10.06.23.47.38/vulnerability.base.json",
+      "@updated": "2026-10-06T23:47:38.9099889Z",
+      "comment": "The base data for vulnerability update periodically"
+    },
+    {
+      "@name": "update",
+      "@id": "https://api.nuget.org/v3-vulnerabilities/2026.10.06.23.47.38/2026.10.10.11.48.10/vulnerability.update.json",
+      "@updated": "2026-10-10T11:48:10.981372Z",
+      "comment": "The patch data for the vulnerability. Contains all the vulnerabilities since base was last updated."
+    }
+  ],
+  "nuget_packages": [
+    {
+      "package": "clipper2",
+      "version": "1.5.4",
+      "archive_sha256": "f58657851828f3445419988af4f77196c744b5e53a8244d95c7adc4e8dfa30bb",
+      "archive_matches_nuget": true,
+      "extracted_files_checked": 6,
+      "advisories_for_package": [],
+      "different_payloads": [],
+      "android_build_dependency": true,
+      "extra_payload_files": [],
+      "affected_by_listed_advisories": false,
+      "source": "https://api.nuget.org/v3-flatcontainer/clipper2/1.5.4/clipper2.1.5.4.nupkg",
+      "omitted_opc_metadata_count": 3
+    },
+    {
+      "package": "communitytoolkit.mvvm",
+      "version": "8.4.0",
+      "archive_sha256": "6b40f9e74abe7dfade53d67e9103ddcc960f35a8f55238323e87cbcd4834d992",
+      "archive_matches_nuget": true,
+      "extracted_files_checked": 33,
+      "advisories_for_package": [],
+      "different_payloads": [],
+      "android_build_dependency": true,
+      "extra_payload_files": [],
+      "affected_by_listed_advisories": false,
+      "source": "https://api.nuget.org/v3-flatcontainer/communitytoolkit.mvvm/8.4.0/communitytoolkit.mvvm.8.4.0.nupkg",
+      "omitted_opc_metadata_count": 3
+    },
+    {
+      "package": "dev4agriculture.iso11783.isoxml",
+      "version": "0.23.1.1",
+      "archive_sha256": "8887786db8ec0c918bc346adfaa41504b0b5112275c52444acbc8467511f2a31",
+      "archive_matches_nuget": true,
+      "extracted_files_checked": 6,
+      "advisories_for_package": [],
+      "different_payloads": [],
+      "android_build_dependency": true,
+      "extra_payload_files": [],
+      "affected_by_listed_advisories": false,
+      "source": "https://api.nuget.org/v3-flatcontainer/dev4agriculture.iso11783.isoxml/0.23.1.1/dev4agriculture.iso11783.isoxml.0.23.1.1.nupkg",
+      "omitted_opc_metadata_count": 3
+    },
+    {
+      "package": "microsoft.extensions.configuration",
+      "version": "9.0.0",
+      "archive_sha256": "b812de6f8cfad32f33ecd7a51ecf6e4f770b0fac0e0e4770c9f266ebf6192c33",
+      "archive_matches_nuget": true,
+      "extracted_files_checked": 19,
+      "advisories_for_package": [],
+      "different_payloads": [],
+      "android_build_dependency": true,
+      "extra_payload_files": [],
+      "affected_by_listed_advisories": false,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.configuration/9.0.0/microsoft.extensions.configuration.9.0.0.nupkg",
+      "omitted_opc_metadata_count": 3
+    },
+    {
+      "package": "microsoft.extensions.configuration.abstractions",
+      "version": "9.0.0",
+      "archive_sha256": "c6d1b65120bd426d1fd8d9fa8e4724969c840d3de170464ec4ec137347a9eee7",
+      "archive_matches_nuget": true,
+      "extracted_files_checked": 19,
+      "advisories_for_package": [],
+      "different_payloads": [],
+      "android_build_dependency": true,
+      "extra_payload_files": [],
+      "affected_by_listed_advisories": false,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.configuration.abstractions/9.0.0/microsoft.extensions.configuration.abstractions.9.0.0.nupkg",
+      "omitted_opc_metadata_count": 3
+    },
+    {
+      "package": "microsoft.extensions.configuration.binder",
+      "version": "9.0.0",
+      "archive_sha256": "e9a8d859c34e417d96a9fb609e852656dcaf0b59243ceb530a27f80222847df5",
+      "archive_matches_nuget": true,
+      "extracted_files_checked": 30,
+      "advisories_for_package": [],
+      "different_payloads": [],
+      "android_build_dependency": true,
+      "extra_payload_files": [],
+      "affected_by_listed_advisories": false,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.configuration.binder/9.0.0/microsoft.extensions.configuration.binder.9.0.0.nupkg",
+      "omitted_opc_metadata_count": 3
+    },
+    {
+      "package": "microsoft.extensions.dependencyinjection",
+      "version": "9.0.0",
+      "archive_sha256": "7401f9d8f3e54cb9fb5fed5a23fee7a5dac3ccc1053cc5d1bf88ac5756bed789",
+      "archive_matches_nuget": true,
+      "extracted_files_checked": 21,
+      "advisories_for_package": [],
+      "different_payloads": [],
+      "android_build_dependency": true,
+      "extra_payload_files": [],
+      "affected_by_listed_advisories": false,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.dependencyinjection/9.0.0/microsoft.extensions.dependencyinjection.9.0.0.nupkg",
+      "omitted_opc_metadata_count": 3
+    },
+    {
+      "package": "microsoft.extensions.dependencyinjection.abstractions",
+      "version": "9.0.0",
+      "archive_sha256": "0a7715c24299e42b081b63b4f8e33da97b985e1de9e941b2b9e4c748b0d52fe7",
+      "archive_matches_nuget": true,
+      "extracted_files_checked": 21,
+      "advisories_for_package": [],
+      "different_payloads": [],
+      "android_build_dependency": true,
+      "extra_payload_files": [],
+      "affected_by_listed_advisories": false,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.dependencyinjection.abstractions/9.0.0/microsoft.extensions.dependencyinjection.abstractions.9.0.0.nupkg",
+      "omitted_opc_metadata_count": 3
+    },
+    {
+      "package": "microsoft.extensions.logging",
+      "version": "9.0.0",
+      "archive_sha256": "911d7a73e37c9d0ad67982da8ea9d73e0ed18978d931214b9ca2c4b3855f8dc3",
+      "archive_matches_nuget": true,
+      "extracted_files_checked": 21,
+      "advisories_for_package": [],
+      "different_payloads": [],
+      "android_build_dependency": true,
+      "extra_payload_files": [],
+      "affected_by_listed_advisories": false,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.logging/9.0.0/microsoft.extensions.logging.9.0.0.nupkg",
+      "omitted_opc_metadata_count": 3
+    },
+    {
+      "package": "microsoft.extensions.logging.abstractions",
+      "version": "9.0.0",
+      "archive_sha256": "8814ecf6dc2359715e111b78084ae42087282595358eb775456088f15e63eca5",
+      "archive_matches_nuget": true,
+      "extracted_files_checked": 62,
+      "advisories_for_package": [],
+      "different_payloads": [],
+      "android_build_dependency": true,
+      "extra_payload_files": [],
+      "affected_by_listed_advisories": false,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.logging.abstractions/9.0.0/microsoft.extensions.logging.abstractions.9.0.0.nupkg",
+      "omitted_opc_metadata_count": 3
+    },
+    {
+      "package": "microsoft.extensions.logging.configuration",
+      "version": "9.0.0",
+      "archive_sha256": "cac3e306aeb8a7a24ce0499e56776bc979e12d61d862ccf3955a4fc515a4524c",
+      "archive_matches_nuget": true,
+      "extracted_files_checked": 18,
+      "advisories_for_package": [],
+      "different_payloads": [],
+      "android_build_dependency": true,
+      "extra_payload_files": [],
+      "affected_by_listed_advisories": false,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.logging.configuration/9.0.0/microsoft.extensions.logging.configuration.9.0.0.nupkg",
+      "omitted_opc_metadata_count": 3
+    },
+    {
+      "package": "microsoft.extensions.logging.console",
+      "version": "9.0.0",
+      "archive_sha256": "376b7d1147654ba8a9a43e19d38a9453206e438b4a491ffc4e998a49c6f9cd1c",
+      "archive_matches_nuget": true,
+      "extracted_files_checked": 19,
+      "advisories_for_package": [],
+      "different_payloads": [],
+      "android_build_dependency": true,
+      "extra_payload_files": [],
+      "affected_by_listed_advisories": false,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.logging.console/9.0.0/microsoft.extensions.logging.console.9.0.0.nupkg",
+      "omitted_opc_metadata_count": 3
+    },
+    {
+      "package": "microsoft.extensions.logging.debug",
+      "version": "9.0.0",
+      "archive_sha256": "e56e9f3fd11bf7c53731358a78bcd2365d9c445a44ebde0e38f8e95a9fea4c09",
+      "archive_matches_nuget": true,
+      "extracted_files_checked": 19,
+      "advisories_for_package": [],
+      "different_payloads": [],
+      "android_build_dependency": true,
+      "extra_payload_files": [],
+      "affected_by_listed_advisories": false,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.logging.debug/9.0.0/microsoft.extensions.logging.debug.9.0.0.nupkg",
+      "omitted_opc_metadata_count": 3
+    },
+    {
+      "package": "microsoft.extensions.options",
+      "version": "9.0.0",
+      "archive_sha256": "0d3e5eb80418fc8b41e4b3c8f16229e839ddd254af0513f7e6f1643970baf1c9",
+      "archive_matches_nuget": true,
+      "extracted_files_checked": 36,
+      "advisories_for_package": [],
+      "different_payloads": [],
+      "android_build_dependency": true,
+      "extra_payload_files": [],
+      "affected_by_listed_advisories": false,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.options/9.0.0/microsoft.extensions.options.9.0.0.nupkg",
+      "omitted_opc_metadata_count": 3
+    },
+    {
+      "package": "microsoft.extensions.options.configurationextensions",
+      "version": "9.0.0",
+      "archive_sha256": "af5677b04552223787d942a3f8a323f3a85aafaf20ff3c9b4aaa128c44817280",
+      "archive_matches_nuget": true,
+      "extracted_files_checked": 19,
+      "advisories_for_package": [],
+      "different_payloads": [],
+      "android_build_dependency": true,
+      "extra_payload_files": [],
+      "affected_by_listed_advisories": false,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.options.configurationextensions/9.0.0/microsoft.extensions.options.configurationextensions.9.0.0.nupkg",
+      "omitted_opc_metadata_count": 3
+    },
+    {
+      "package": "microsoft.extensions.primitives",
+      "version": "9.0.0",
+      "archive_sha256": "64d2eeb0ad4246eab9059619303a9acf4e0f20a49c13667bb12dad7a153b109b",
+      "archive_matches_nuget": true,
+      "extracted_files_checked": 19,
+      "advisories_for_package": [],
+      "different_payloads": [],
+      "android_build_dependency": true,
+      "extra_payload_files": [],
+      "affected_by_listed_advisories": false,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.primitives/9.0.0/microsoft.extensions.primitives.9.0.0.nupkg",
+      "omitted_opc_metadata_count": 3
+    },
+    {
+      "package": "microsoft.net.illink.tasks",
+      "version": "10.0.12",
+      "archive_sha256": "37aa984da51fdc01cc7d57a8647893392f3539cdd5a1d32ce4982be5309bc08b",
+      "archive_matches_nuget": true,
+      "extracted_files_checked": 40,
+      "advisories_for_package": [],
+      "different_payloads": [],
+      "android_build_dependency": true,
+      "extra_payload_files": [],
+      "affected_by_listed_advisories": false,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.net.illink.tasks/10.0.12/microsoft.net.illink.tasks.10.0.12.nupkg",
+      "omitted_opc_metadata_count": 3
+    },
+    {
+      "package": "newtonsoft.json",
+      "version": "13.0.3",
+      "archive_sha256": "872fc189e638ab1056555b03aaa38f68bcb54286e221aa646eb1129babf63c77",
+      "archive_matches_nuget": true,
+      "extracted_files_checked": 21,
+      "advisories_for_package": [
+        {
+          "url": "https://github.com/advisories/GHSA-5crp-9r3c-p9vr",
+          "severity": 2,
+          "versions": "(, 13.0.1)"
+        }
+      ],
+      "different_payloads": [],
+      "android_build_dependency": true,
+      "extra_payload_files": [],
+      "affected_by_listed_advisories": false,
+      "source": "https://api.nuget.org/v3-flatcontainer/newtonsoft.json/13.0.3/newtonsoft.json.13.0.3.nupkg",
+      "omitted_opc_metadata_count": 3
+    },
+    {
+      "package": "skiasharp",
+      "version": "3.119.4",
+      "archive_sha256": "e32a449d31945c0b9d169eb5bc676e1e3f589aab69888e49d703fdc1c384c176",
+      "archive_matches_nuget": true,
+      "extracted_files_checked": 74,
+      "advisories_for_package": [
+        {
+          "url": "https://github.com/advisories/GHSA-j7hp-h8jx-5ppr",
+          "severity": 2,
+          "versions": "[2.0.0, 2.88.6)"
+        }
+      ],
+      "different_payloads": [],
+      "android_build_dependency": true,
+      "extra_payload_files": [],
+      "affected_by_listed_advisories": false,
+      "source": "https://api.nuget.org/v3-flatcontainer/skiasharp/3.119.4/skiasharp.3.119.4.nupkg",
+      "omitted_opc_metadata_count": 3
+    },
+    {
+      "package": "skiasharp.nativeassets.android",
+      "version": "3.119.4",
+      "archive_sha256": "8b6aac6a5e7cdc78c3371df7b0fd0cd894d1eacd3db04d47e4065c68def8fc4a",
+      "archive_matches_nuget": true,
+      "extracted_files_checked": 14,
+      "advisories_for_package": [],
+      "different_payloads": [],
+      "android_build_dependency": true,
+      "extra_payload_files": [],
+      "affected_by_listed_advisories": false,
+      "source": "https://api.nuget.org/v3-flatcontainer/skiasharp.nativeassets.android/3.119.4/skiasharp.nativeassets.android.3.119.4.nupkg",
+      "omitted_opc_metadata_count": 3
+    },
+    {
+      "package": "skiasharp.nativeassets.macos",
+      "version": "3.119.4",
+      "archive_sha256": "f7f2f539ce5bba337aa4a8d6eac25caf58cbdd12edf3f32ddcc98294e730cf2c",
+      "archive_matches_nuget": true,
+      "extracted_files_checked": 22,
+      "advisories_for_package": [],
+      "different_payloads": [],
+      "android_build_dependency": false,
+      "extra_payload_files": [],
+      "affected_by_listed_advisories": false,
+      "source": "https://api.nuget.org/v3-flatcontainer/skiasharp.nativeassets.macos/3.119.4/skiasharp.nativeassets.macos.3.119.4.nupkg",
+      "omitted_opc_metadata_count": 3
+    },
+    {
+      "package": "skiasharp.nativeassets.win32",
+      "version": "3.119.4",
+      "archive_sha256": "5a5698b1b4e1fdc9ffe9868df6874db5fa69f21a4de76ba71a01a542e9b43391",
+      "archive_matches_nuget": true,
+      "extracted_files_checked": 25,
+      "advisories_for_package": [],
+      "different_payloads": [],
+      "android_build_dependency": false,
+      "extra_payload_files": [],
+      "affected_by_listed_advisories": false,
+      "source": "https://api.nuget.org/v3-flatcontainer/skiasharp.nativeassets.win32/3.119.4/skiasharp.nativeassets.win32.3.119.4.nupkg",
+      "omitted_opc_metadata_count": 3
+    },
+    {
+      "package": "system.componentmodel.annotations",
+      "version": "5.0.0",
+      "archive_sha256": "d29493d541e0a5e13ac49ad87f947e53b0302251f7ad50b74a982e8a523f3008",
+      "archive_matches_nuget": true,
+      "extracted_files_checked": 81,
+      "advisories_for_package": [],
+      "different_payloads": [],
+      "android_build_dependency": true,
+      "extra_payload_files": [],
+      "affected_by_listed_advisories": false,
+      "source": "https://api.nuget.org/v3-flatcontainer/system.componentmodel.annotations/5.0.0/system.componentmodel.annotations.5.0.0.nupkg",
+      "omitted_opc_metadata_count": 3
+    }
+  ],
+  "installed_tool_checks": [
+    {
+      "archive": "dotnet-sdk.tar.gz",
+      "checked": 4906,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "source": "https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.401/dotnet-sdk-10.0.401-osx-arm64.tar.gz",
+      "archive_sha256": "d143ccec4474dce17d7b778854598137a2599b81828bce51e809897fe8bdf035",
+      "additional_files_count": 3665,
+      "additional_files_explanation": "Installed workload packs independently compared below; template archive independently matched; workload installation metadata."
+    },
+    {
+      "archive": "jdk.tar.gz",
+      "checked": 455,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "source": "https://aka.ms/download-jdk/microsoft-jdk-17.0.14-macos-aarch64.tar.gz",
+      "archive_sha256": "1c00394d83edb32275d98463d64184c33a4ee3ddd89aa5b0762289a9ab3277ec",
+      "additional_files_count": 0
+    },
+    {
+      "archive": "android-platform.zip",
+      "checked": 11342,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "source": "https://dl.google.com/android/repository/platform-36_r02.zip",
+      "archive_sha256": "37607369a28c5b640b3a7998868d45898ebcb777565a0e85f9acf36f29631d2e",
+      "additional_files_count": 1,
+      "additional_files_explanation": "SDK-manager-generated package.xml only."
+    },
+    {
+      "archive": "android-build-tools.zip",
+      "checked": 169,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "source": "https://dl.google.com/android/repository/build-tools_r36_macosx.zip",
+      "archive_sha256": "04e7f3a72044de4926fa038fa0e251a37bba1e1c3fb8beab6f8401bfd9eb4bf3",
+      "additional_files_count": 1,
+      "additional_files_explanation": "SDK-manager-generated package.xml only."
+    },
+    {
+      "archive": "android-commandline.zip",
+      "checked": 108,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "source": "https://dl.google.com/android/repository/commandlinetools-mac-13114758_latest.zip",
+      "archive_sha256": "5673201e6f3869f418eeed3b5cb6c4be7401502bd0aae1b12a29d164d647a54e",
+      "additional_files_count": 1,
+      "additional_files_explanation": "SDK-manager-generated package.xml only."
+    },
+    {
+      "archive": "microsoft.android.runtime.mono.36.android-arm64.36.1.2.nupkg",
+      "checked": 21,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "installed_archive_matches_nuget": true,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.android.runtime.mono.36.android-arm64/36.1.2/microsoft.android.runtime.mono.36.android-arm64.36.1.2.nupkg",
+      "archive_sha256": "dcba417e2bf20cc27de2a72ab64a8e98b55c9c401a5b797bdf3b2b90660012eb",
+      "additional_files_count": 1,
+      "additional_files_explanation": "Retained .nupkg archive, independently byte-matched against NuGet."
+    },
+    {
+      "archive": "microsoft.android.runtime.mono.36.android-x86.36.1.2.nupkg",
+      "checked": 21,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "installed_archive_matches_nuget": true,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.android.runtime.mono.36.android-x86/36.1.2/microsoft.android.runtime.mono.36.android-x86.36.1.2.nupkg",
+      "archive_sha256": "bc8a969ffdecb6dec0cdc90ed3618348521960e0048145925b8ba6fd90e6b06e",
+      "additional_files_count": 1,
+      "additional_files_explanation": "Retained .nupkg archive, independently byte-matched against NuGet."
+    },
+    {
+      "archive": "microsoft.netcore.app.runtime.mono.android-x86.10.0.12.nupkg",
+      "checked": 299,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "installed_archive_matches_nuget": true,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.runtime.mono.android-x86/10.0.12/microsoft.netcore.app.runtime.mono.android-x86.10.0.12.nupkg",
+      "archive_sha256": "64403a9afe6e9d6a081e65b80349e9847e2a27ef178598d0dc91982f446dba78",
+      "additional_files_count": 1,
+      "additional_files_explanation": "Retained .nupkg archive, independently byte-matched against NuGet."
+    },
+    {
+      "archive": "microsoft.netcore.app.runtime.aot.osx-arm64.cross.android-x64.10.0.12.nupkg",
+      "checked": 13,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "installed_archive_matches_nuget": true,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.runtime.aot.osx-arm64.cross.android-x64/10.0.12/microsoft.netcore.app.runtime.aot.osx-arm64.cross.android-x64.10.0.12.nupkg",
+      "archive_sha256": "d5bce63f1d27b347aacc93f035bc2d4b1436be601c98676fa9a28bee9e40d77c",
+      "additional_files_count": 1,
+      "additional_files_explanation": "Retained .nupkg archive, independently byte-matched against NuGet."
+    },
+    {
+      "archive": "microsoft.android.ref.36.36.1.2.nupkg",
+      "checked": 124,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "installed_archive_matches_nuget": true,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.android.ref.36/36.1.2/microsoft.android.ref.36.36.1.2.nupkg",
+      "archive_sha256": "219adb33c965dc55a97bec397f8a7e4a5265c373e4c021f23bf6862074a7b2cf",
+      "additional_files_count": 1,
+      "additional_files_explanation": "Retained .nupkg archive, independently byte-matched against NuGet."
+    },
+    {
+      "archive": "microsoft.android.runtime.coreclr.36.android-arm64.36.1.2.nupkg",
+      "checked": 39,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "installed_archive_matches_nuget": true,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.android.runtime.coreclr.36.android-arm64/36.1.2/microsoft.android.runtime.coreclr.36.android-arm64.36.1.2.nupkg",
+      "archive_sha256": "81db2cf698747637c1b143cef3ebb255abf0dfd15b2c46475908be1d46449f31",
+      "additional_files_count": 1,
+      "additional_files_explanation": "Retained .nupkg archive, independently byte-matched against NuGet."
+    },
+    {
+      "archive": "microsoft.android.runtime.mono.36.android-arm.36.1.2.nupkg",
+      "checked": 21,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "installed_archive_matches_nuget": true,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.android.runtime.mono.36.android-arm/36.1.2/microsoft.android.runtime.mono.36.android-arm.36.1.2.nupkg",
+      "archive_sha256": "ec59819dd0fcf60434e9bdc56b7b220d0c8b36ef60cb0fee8a91c87154ca573b",
+      "additional_files_count": 1,
+      "additional_files_explanation": "Retained .nupkg archive, independently byte-matched against NuGet."
+    },
+    {
+      "archive": "microsoft.netcore.app.runtime.mono.android-arm.10.0.12.nupkg",
+      "checked": 299,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "installed_archive_matches_nuget": true,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.runtime.mono.android-arm/10.0.12/microsoft.netcore.app.runtime.mono.android-arm.10.0.12.nupkg",
+      "archive_sha256": "c5930fa1385f2b8147ce9fea64cfd3e78114917d563c58084a85e3d582fce5ec",
+      "additional_files_count": 1,
+      "additional_files_explanation": "Retained .nupkg archive, independently byte-matched against NuGet."
+    },
+    {
+      "archive": "microsoft.android.runtime.nativeaot.36.android-x64.36.1.2.nupkg",
+      "checked": 12,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "installed_archive_matches_nuget": true,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.android.runtime.nativeaot.36.android-x64/36.1.2/microsoft.android.runtime.nativeaot.36.android-x64.36.1.2.nupkg",
+      "archive_sha256": "bb0bd845852401a82c8d81fe962caaf17fbaf16e7cf02ed663f43d42618645c7",
+      "additional_files_count": 1,
+      "additional_files_explanation": "Retained .nupkg archive, independently byte-matched against NuGet."
+    },
+    {
+      "archive": "microsoft.android.sdk.darwin.36.1.2.nupkg",
+      "checked": 351,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "installed_archive_matches_nuget": true,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.android.sdk.darwin/36.1.2/microsoft.android.sdk.darwin.36.1.2.nupkg",
+      "archive_sha256": "c95bf72c6786605085eecbbeca732fce02097db8221cb1e85748ba3794381b07",
+      "additional_files_count": 1,
+      "additional_files_explanation": "Retained .nupkg archive, independently byte-matched against NuGet."
+    },
+    {
+      "archive": "microsoft.netcore.app.runtime.aot.osx-arm64.cross.android-arm64.10.0.12.nupkg",
+      "checked": 13,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "installed_archive_matches_nuget": true,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.runtime.aot.osx-arm64.cross.android-arm64/10.0.12/microsoft.netcore.app.runtime.aot.osx-arm64.cross.android-arm64.10.0.12.nupkg",
+      "archive_sha256": "b3060c00a01df0b00d22e25828b9cd8099862166519d918da174fb38edab5e6f",
+      "additional_files_count": 1,
+      "additional_files_explanation": "Retained .nupkg archive, independently byte-matched against NuGet."
+    },
+    {
+      "archive": "microsoft.android.runtime.coreclr.36.android-x64.36.1.2.nupkg",
+      "checked": 39,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "installed_archive_matches_nuget": true,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.android.runtime.coreclr.36.android-x64/36.1.2/microsoft.android.runtime.coreclr.36.android-x64.36.1.2.nupkg",
+      "archive_sha256": "37090373ace2996fd23927c8c431375c5bbd93e66abbfbb8877b7f8d05e54f76",
+      "additional_files_count": 1,
+      "additional_files_explanation": "Retained .nupkg archive, independently byte-matched against NuGet."
+    },
+    {
+      "archive": "microsoft.android.runtime.36.android.36.1.2.nupkg",
+      "checked": 14,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "installed_archive_matches_nuget": true,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.android.runtime.36.android/36.1.2/microsoft.android.runtime.36.android.36.1.2.nupkg",
+      "archive_sha256": "030ab4658afbf1746efba3138eb1405ebb01dd3d3b960ba41abd69197fb9e096",
+      "additional_files_count": 1,
+      "additional_files_explanation": "Retained .nupkg archive, independently byte-matched against NuGet."
+    },
+    {
+      "archive": "microsoft.netcore.app.runtime.mono.android-arm64.10.0.12.nupkg",
+      "checked": 299,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "installed_archive_matches_nuget": true,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.runtime.mono.android-arm64/10.0.12/microsoft.netcore.app.runtime.mono.android-arm64.10.0.12.nupkg",
+      "archive_sha256": "bdfbab2642b0f11ae4db77b310f92505abdaf5ae2d0cf7af88036362ffa8df98",
+      "additional_files_count": 1,
+      "additional_files_explanation": "Retained .nupkg archive, independently byte-matched against NuGet."
+    },
+    {
+      "archive": "microsoft.netcore.app.runtime.aot.osx-arm64.cross.android-arm.10.0.12.nupkg",
+      "checked": 13,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "installed_archive_matches_nuget": true,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.runtime.aot.osx-arm64.cross.android-arm/10.0.12/microsoft.netcore.app.runtime.aot.osx-arm64.cross.android-arm.10.0.12.nupkg",
+      "archive_sha256": "8979a39e654a8d013063fea87a751f6cc6d5287189c4da2602f922085c0312e8",
+      "additional_files_count": 1,
+      "additional_files_explanation": "Retained .nupkg archive, independently byte-matched against NuGet."
+    },
+    {
+      "archive": "microsoft.net.runtime.monoaotcompiler.task.10.0.12.nupkg",
+      "checked": 9,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "installed_archive_matches_nuget": true,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.net.runtime.monoaotcompiler.task/10.0.12/microsoft.net.runtime.monoaotcompiler.task.10.0.12.nupkg",
+      "archive_sha256": "cb2f254e0f5a8b07835694e21a380ebbe2bc3aa04b890fc1c9ce99aea9eeaee2",
+      "additional_files_count": 1,
+      "additional_files_explanation": "Retained .nupkg archive, independently byte-matched against NuGet."
+    },
+    {
+      "archive": "microsoft.netcore.app.runtime.aot.osx-arm64.cross.android-x86.10.0.12.nupkg",
+      "checked": 13,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "installed_archive_matches_nuget": true,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.runtime.aot.osx-arm64.cross.android-x86/10.0.12/microsoft.netcore.app.runtime.aot.osx-arm64.cross.android-x86.10.0.12.nupkg",
+      "archive_sha256": "6cd07b4ab91267814f2a589027188e0592d81608b0fdf6fa5f10a7af4c5ca589",
+      "additional_files_count": 1,
+      "additional_files_explanation": "Retained .nupkg archive, independently byte-matched against NuGet."
+    },
+    {
+      "archive": "microsoft.net.runtime.monotargets.sdk.10.0.12.nupkg",
+      "checked": 13,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "installed_archive_matches_nuget": true,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.net.runtime.monotargets.sdk/10.0.12/microsoft.net.runtime.monotargets.sdk.10.0.12.nupkg",
+      "archive_sha256": "44b835c5d92bc0ed037444de0fb5b5b560f68d531dca397412c1d40dfa0f900f",
+      "additional_files_count": 1,
+      "additional_files_explanation": "Retained .nupkg archive, independently byte-matched against NuGet."
+    },
+    {
+      "archive": "microsoft.android.runtime.mono.36.android-x64.36.1.2.nupkg",
+      "checked": 21,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "installed_archive_matches_nuget": true,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.android.runtime.mono.36.android-x64/36.1.2/microsoft.android.runtime.mono.36.android-x64.36.1.2.nupkg",
+      "archive_sha256": "01c7090f0de5fdbad87873ff940496d946dc57b3f3d7f67e36f0688c38219f4e",
+      "additional_files_count": 1,
+      "additional_files_explanation": "Retained .nupkg archive, independently byte-matched against NuGet."
+    },
+    {
+      "archive": "microsoft.android.runtime.nativeaot.36.android-arm64.36.1.2.nupkg",
+      "checked": 12,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "installed_archive_matches_nuget": true,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.android.runtime.nativeaot.36.android-arm64/36.1.2/microsoft.android.runtime.nativeaot.36.android-arm64.36.1.2.nupkg",
+      "archive_sha256": "843ee60a6238c9812d59806e4098e32c655595ef3f8a59044040169d9755b7aa",
+      "additional_files_count": 1,
+      "additional_files_explanation": "Retained .nupkg archive, independently byte-matched against NuGet."
+    },
+    {
+      "archive": "microsoft.netcore.app.runtime.mono.android-x64.10.0.12.nupkg",
+      "checked": 299,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "installed_archive_matches_nuget": true,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.runtime.mono.android-x64/10.0.12/microsoft.netcore.app.runtime.mono.android-x64.10.0.12.nupkg",
+      "archive_sha256": "3dfffab4b84a06b22930df786b9156470cfb9d51964cee4c5a7393f86cf525da",
+      "additional_files_count": 1,
+      "additional_files_explanation": "Retained .nupkg archive, independently byte-matched against NuGet."
+    },
+    {
+      "archive": "android-platform-tools.zip",
+      "checked": 12,
+      "different": [],
+      "missing": [],
+      "source": "https://dl.google.com/android/repository/platform-tools_r36.0.0-darwin.zip",
+      "archive_sha256": "d3e9fa1df3345cf728586908426615a60863d2632f73f1ce14f0f1349ef000fd",
+      "additional_files_count": 1,
+      "additional_files_explanation": "SDK-manager-generated package.xml only."
+    },
+    {
+      "archive": "microsoft.netcore.app.runtime.mono.android-x86.9.0.20.nupkg",
+      "checked": 293,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "installed_archive_matches_nuget": true,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.runtime.mono.android-x86/9.0.20/microsoft.netcore.app.runtime.mono.android-x86.9.0.20.nupkg",
+      "archive_sha256": "0f147e25d5cc7511a236909c438ca11009088718ddc6ca32a7f178839a955ffe",
+      "additional_files_count": 1,
+      "additional_files_explanation": "Retained .nupkg archive, independently byte-matched against NuGet."
+    },
+    {
+      "archive": "microsoft.netcore.app.runtime.aot.osx-arm64.cross.android-x64.9.0.20.nupkg",
+      "checked": 16,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "installed_archive_matches_nuget": true,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.runtime.aot.osx-arm64.cross.android-x64/9.0.20/microsoft.netcore.app.runtime.aot.osx-arm64.cross.android-x64.9.0.20.nupkg",
+      "archive_sha256": "0b712463e0a8eb66ee52f2ac74e893f5eb11e89883b135cea968080ccc90771b",
+      "additional_files_count": 1,
+      "additional_files_explanation": "Retained .nupkg archive, independently byte-matched against NuGet."
+    },
+    {
+      "archive": "microsoft.netcore.app.runtime.mono.android-arm.9.0.20.nupkg",
+      "checked": 293,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "installed_archive_matches_nuget": true,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.runtime.mono.android-arm/9.0.20/microsoft.netcore.app.runtime.mono.android-arm.9.0.20.nupkg",
+      "archive_sha256": "7fb4de93403229daa809a741ba1a83562d75249b054e8984bb221b5970b5d67d",
+      "additional_files_count": 1,
+      "additional_files_explanation": "Retained .nupkg archive, independently byte-matched against NuGet."
+    },
+    {
+      "archive": "microsoft.android.sdk.darwin.35.0.105.nupkg",
+      "checked": 392,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "installed_archive_matches_nuget": true,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.android.sdk.darwin/35.0.105/microsoft.android.sdk.darwin.35.0.105.nupkg",
+      "archive_sha256": "fa014d3fc8736c035106bd311cb15566b63c211dabe7b05480dab9e36dd39d29",
+      "additional_files_count": 1,
+      "additional_files_explanation": "Retained .nupkg archive, independently byte-matched against NuGet."
+    },
+    {
+      "archive": "microsoft.netcore.app.runtime.aot.osx-arm64.cross.android-arm64.9.0.20.nupkg",
+      "checked": 16,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "installed_archive_matches_nuget": true,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.runtime.aot.osx-arm64.cross.android-arm64/9.0.20/microsoft.netcore.app.runtime.aot.osx-arm64.cross.android-arm64.9.0.20.nupkg",
+      "archive_sha256": "1c1a8febe23f9e8b668faa9887cb8bca7a5f1edf93231b2660131f5496f0973a",
+      "additional_files_count": 1,
+      "additional_files_explanation": "Retained .nupkg archive, independently byte-matched against NuGet."
+    },
+    {
+      "archive": "microsoft.netcore.app.runtime.mono.android-arm64.9.0.20.nupkg",
+      "checked": 293,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "installed_archive_matches_nuget": true,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.runtime.mono.android-arm64/9.0.20/microsoft.netcore.app.runtime.mono.android-arm64.9.0.20.nupkg",
+      "archive_sha256": "a0e2267e79aa4467086059b0157318a64e161d1dc3e879b27e822fdd5a0f5036",
+      "additional_files_count": 1,
+      "additional_files_explanation": "Retained .nupkg archive, independently byte-matched against NuGet."
+    },
+    {
+      "archive": "microsoft.netcore.app.runtime.aot.osx-arm64.cross.android-arm.9.0.20.nupkg",
+      "checked": 16,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "installed_archive_matches_nuget": true,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.runtime.aot.osx-arm64.cross.android-arm/9.0.20/microsoft.netcore.app.runtime.aot.osx-arm64.cross.android-arm.9.0.20.nupkg",
+      "archive_sha256": "21d7d741ed342f8e11e0751f08a0bdd8d4b7282ec672e6084ea7ac9c025201a5",
+      "additional_files_count": 1,
+      "additional_files_explanation": "Retained .nupkg archive, independently byte-matched against NuGet."
+    },
+    {
+      "archive": "microsoft.net.runtime.monoaotcompiler.task.9.0.20.nupkg",
+      "checked": 10,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "installed_archive_matches_nuget": true,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.net.runtime.monoaotcompiler.task/9.0.20/microsoft.net.runtime.monoaotcompiler.task.9.0.20.nupkg",
+      "archive_sha256": "940ffa6cc26662754412bbcb1ea68a5a0fd7c6f7f439120308a85907be3f76bd",
+      "additional_files_count": 1,
+      "additional_files_explanation": "Retained .nupkg archive, independently byte-matched against NuGet."
+    },
+    {
+      "archive": "microsoft.netcore.app.runtime.aot.osx-arm64.cross.android-x86.9.0.20.nupkg",
+      "checked": 16,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "installed_archive_matches_nuget": true,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.runtime.aot.osx-arm64.cross.android-x86/9.0.20/microsoft.netcore.app.runtime.aot.osx-arm64.cross.android-x86.9.0.20.nupkg",
+      "archive_sha256": "c500461b2f2f5d6cb451b901477dcb00449a78743891956c7e2cda523104d69e",
+      "additional_files_count": 1,
+      "additional_files_explanation": "Retained .nupkg archive, independently byte-matched against NuGet."
+    },
+    {
+      "archive": "microsoft.net.runtime.monotargets.sdk.9.0.20.nupkg",
+      "checked": 14,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "installed_archive_matches_nuget": true,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.net.runtime.monotargets.sdk/9.0.20/microsoft.net.runtime.monotargets.sdk.9.0.20.nupkg",
+      "archive_sha256": "34577d6a5a81d9d5ef2e252eb3921e5ebe2b7c781c4598e0465577585ab63b28",
+      "additional_files_count": 1,
+      "additional_files_explanation": "Retained .nupkg archive, independently byte-matched against NuGet."
+    },
+    {
+      "archive": "microsoft.netcore.app.runtime.mono.android-x64.9.0.20.nupkg",
+      "checked": 293,
+      "missing": [],
+      "different": [],
+      "links": [],
+      "installed_archive_matches_nuget": true,
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.runtime.mono.android-x64/9.0.20/microsoft.netcore.app.runtime.mono.android-x64.9.0.20.nupkg",
+      "archive_sha256": "540df60cbce06e6ee7a9aea2ac0b88ff33fc9ee50d5fedf36a5b400488a01317",
+      "additional_files_count": 1,
+      "additional_files_explanation": "Retained .nupkg archive, independently byte-matched against NuGet."
+    }
+  ],
+  "archive_checks": {
+    "dotnet_archive_hash_matches": true,
+    "jdk_archive_hash_matches": true,
+    "canvaskit_archive_integrity_matches": true,
+    "canvaskit.js": {
+      "sha256": "1336e9130e2b7644cb1b36562e720efdf61fbca4dc048e040aaf2de0872fb999",
+      "matching_archive_members": [
+        "package/bin/canvaskit.js"
+      ]
+    },
+    "canvaskit.wasm": {
+      "sha256": "bd669c88bd033eaf62d673103a42231a737c6d12e4cc99f8548b2784b5772430",
+      "matching_archive_members": [
+        "package/bin/canvaskit.wasm"
+      ]
+    },
+    "android-platform.zip": {
+      "sha1_matches_google": true
+    },
+    "android-build-tools.zip": {
+      "sha1_matches_google": true
+    },
+    "android-commandline.zip": {
+      "sha1_matches_google": true
+    }
+  },
+  "canvaskit_github_advisories": [],
+  "native_skia_sha256": {
+    "runtimes/android-arm/native/libSkiaSharp.so": "bdeecc3016c1dc11f302a5051986ec3d13237c4bc8ddbc5330b8ed2de2fad603",
+    "runtimes/android-x86/native/libSkiaSharp.so": "f38bf98fa245452aa4bb963e3eb12b3c546ace985525a6858f90cc5baed8bde4",
+    "runtimes/android-arm64/native/libSkiaSharp.so": "6d38242eab117265d90f366ffcd47681e4eb6848f7613033e2b27805a115f350",
+    "runtimes/android-x64/native/libSkiaSharp.so": "92d7df7951c5256b189753d5915c3a491d6c298f5d5edc43bff43d2001ad39e0"
+  },
+  "findings": [
+    {
+      "component": "Microsoft OpenJDK 17.0.14+7",
+      "status": "Authentic but superseded security baseline",
+      "advisory": "https://openjdk.org/groups/vulnerability/advisories/2025-04-15",
+      "cves": [
+        "CVE-2025-21587",
+        "CVE-2025-30698",
+        "CVE-2025-30691"
+      ],
+      "exploitation_in_this_build": "Not assessed; no exploit attempted."
+    },
+    {
+      "component": "SkiaSharp 3.119.4",
+      "status": "Authentic; branch listed out of support; no applicable NuGet feed advisory found",
+      "reference": "https://mono.github.io/SkiaSharp/docs/releases/index.html"
+    }
+  ],
+  "limitations": [
+    "Registry/publisher compromise is not excluded by matching their own distributions.",
+    "No complete reverse engineering, malware scan, or exhaustive CVE mapping of all statically linked or shaded subcomponents.",
+    "Android WebView/OS on the tablet was not inspected.",
+    "Test-only packages have not been restored or verified.",
+    "No final APK exists for this change; its contents and signing remain unverified."
+  ]
+}

@@ -7,7 +7,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>14</LangVersion>
     <ApplicationId>com.agopenweb.android</ApplicationId>
-    <ApplicationVersion>1</ApplicationVersion>
+    <!-- Keep this monotonically increasing so Android can install locally-built APKs as
+         updates without uninstalling the existing app (and therefore without deleting the
+         operator's fields, vehicle profiles, tools, and settings). -->
+    <ApplicationVersion>2</ApplicationVersion>
     <ApplicationDisplayVersion>26.7.0</ApplicationDisplayVersion>
     <ApplicationTitle>AgOpenWeb</ApplicationTitle>
     <OutputType>Exe</OutputType>
